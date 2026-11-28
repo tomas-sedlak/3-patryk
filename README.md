@@ -69,7 +69,24 @@ Run organizer validation tests with Node.js 22.18+:
 node --experimental-strip-types --test tests/organizer.test.mjs
 ```
 
-## Notes
+## PERUN coding workflow
+
+This is a development helper for code drafts, reviews, and test suggestions; it does not add an AI feature to the event website. Requires Node.js 22.18+ and no additional packages.
+
+Put `PERUN_API_KEY`, `PERUN_BASE_URL`, and optionally `PERUN_MODEL` from `.env.example` into `.env.perun.local`. This file is ignored by Git. The default model is `gpt-oss-120b`.
+
+```bash
+npm run ai -- --prompt "Write a JavaScript function that detects overlapping event sessions."
+npm run ai -- --input .perun/task.txt --output .perun/result.txt
+npm run ai -- --input .perun/task.txt --model deepseek-v4.1-flash --max-tokens 2048
+npm run ai -- --models
+npm run ai -- --help
+npm run ai:test
+```
+
+Prompts can also be piped to `npm run ai -- --input -`. Keep prompt/response files in `.perun/` (ignored). Review generated code and run project checks before using it. Only send relevant code and requirements; leave out secrets and attendee data. The helper reports failures and truncated responses rather than silently accepting incomplete code.
+
+## Platform notes
 
 - iOS Web Push requires **Add to Home Screen**.
 - Google Wallet API is optional; the entrance QR is a real signed token either way.
