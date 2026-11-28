@@ -90,6 +90,14 @@ export default async function HomePage() {
           <p className="text-xs text-[var(--muted)]">Network</p>
           <p className="mt-1 font-semibold">Handshake QR</p>
         </Link>
+        <Link href="/map" className="panel p-4 transition hover:border-[rgba(184,242,74,0.4)]">
+          <p className="text-xs text-[var(--muted)]">Venue</p>
+          <p className="mt-1 font-semibold">Find your room</p>
+        </Link>
+        <Link href="/recap" className="panel p-4 transition hover:border-[rgba(184,242,74,0.4)]">
+          <p className="text-xs text-[var(--muted)]">After</p>
+          <p className="mt-1 font-semibold">Your event recap</p>
+        </Link>
       </section>
 
       <HelpButton />

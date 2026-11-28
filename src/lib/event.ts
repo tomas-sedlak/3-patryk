@@ -1,6 +1,7 @@
 import { prisma } from "./db";
 import type { EventConfig } from "./types";
 import { getDemoTimeOfDay, isBetween, timeToMinutes } from "./demo-clock";
+import { selectPersonalSessions } from "./agenda-selection";
 
 export async function getEvent() {
   const event = await prisma.event.findFirst({
@@ -24,13 +25,8 @@ export type SessionWithVenue = Awaited<ReturnType<typeof getEvent>>["sessions"][
 export async function getPersonalAgenda(userId: string) {
   const event = await getEvent();
   const picks = await prisma.agendaPick.findMany({ where: { userId } });
-  const pickIds = new Set(picks.map((p) => p.sessionId));
 
-  const personal = event.sessions.filter((s) => {
-    if (!s.parallelGroup) return true;
-    if (pickIds.size === 0) return true; // show all until picked
-    return pickIds.has(s.id);
-  });
+  const personal = selectPersonalSessions(event.sessions, picks);
 
   return { event, sessions: personal, picks };
 }

@@ -1,12 +1,13 @@
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { getEvent } from "@/lib/event";
 
 export default async function RecapPage() {
   const user = await getSessionUser();
   if (!user) redirect("/");
 
-  const [checkIns, feedback, handshakes, photos, picks] = await Promise.all([
+  const [checkIns, feedback, handshakes, photos, picks, event] = await Promise.all([
     prisma.sessionCheckIn.findMany({
       where: { userId: user.id },
       include: { session: { include: { venue: true } } },
@@ -24,6 +25,7 @@ export default async function RecapPage() {
       where: { userId: user.id },
       include: { session: { include: { venue: true } } },
     }),
+    getEvent(),
   ]);
 
   const ratingLabel = (r: number) => (r === 3 ? "👍" : r === 2 ? "😐" : "👎");
@@ -32,7 +34,7 @@ export default async function RecapPage() {
     <main className="fade-up space-y-5">
       <header>
         <p className="text-xs uppercase tracking-[0.25em] text-[var(--accent-2)]">After</p>
-        <h1 className="display text-4xl font-bold">Your TECH FORWARD story</h1>
+        <h1 className="display text-4xl font-bold">Your {event.name} story</h1>
       </header>
 
       <section className="panel p-5">

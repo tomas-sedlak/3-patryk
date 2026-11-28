@@ -12,8 +12,14 @@ export default async function MapPage({
   if (!user) redirect("/");
   const sp = await searchParams;
   const [event, nowNext] = await Promise.all([getEvent(), getNowNext(user.id)]);
+  const requestedVenue =
+    sp.venue && event.venues.some((v) => v.id === sp.venue) ? sp.venue : undefined;
   const highlight =
-    sp.venue || nowNext.next?.venueId || nowNext.current?.venueId || "bct1";
+    requestedVenue ??
+    nowNext.next?.venueId ??
+    nowNext.current?.venueId ??
+    event.venues[0]?.id ??
+    "";
 
   return (
     <main className="fade-up space-y-5">
@@ -37,6 +43,7 @@ export default async function MapPage({
           mapY: v.mapY ?? 50,
         }))}
         highlightId={highlight}
+        mapImage={event.mapImage}
       />
     </main>
   );

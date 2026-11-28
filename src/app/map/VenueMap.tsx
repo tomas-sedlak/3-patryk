@@ -3,16 +3,18 @@
 export function VenueMap({
   venues,
   highlightId,
+  mapImage,
 }: {
   venues: { id: string; name: string; mapX: number; mapY: number }[];
   highlightId: string;
+  mapImage: string;
 }) {
   return (
     <div className="panel overflow-hidden p-3">
       <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-[#0a1a14]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/maps/tech-forward.svg"
+          src={mapImage}
           alt="Venue map"
           className="absolute inset-0 h-full w-full object-cover opacity-90"
         />
