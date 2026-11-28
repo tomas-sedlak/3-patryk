@@ -13,7 +13,7 @@ PWA for **TECH FORWARD** (12 May 2027): Wallet-style QR entrance, Web Push, pers
 
 ```bash
 npm install
-cp .env.example .env   # or use the committed local .env for demos
+cp .env.example .env
 npx prisma migrate dev
 npm run db:seed
 npm run dev
@@ -114,6 +114,18 @@ npm run ai:agent:test
 | Blocked actions | Shell commands, installing packages, Git operations, changing permissions, outside-project access, D drive |
 
 Existing files in permitted folders can be overwritten. Give the worker a small, explicit task and review its diff before running generated code. It reports changed files and stops at a bounded turn/tool/context limit. Its final API turn requests a summary without further tool access. Use `--max-turns` (1–12), `--max-tokens` (256–4096), or `--model` to override the defaults. Broader actions remain with the supervising agent and the normal approval system; the worker cannot approve itself.
+
+## Demo verification
+
+The scenario assumes an **already running** disposable, seeded TECH FORWARD server on `http://localhost:3100` that uses `DATABASE_URL=file:../.perun/demo-ready.db`. The HTTP smoke check mutates whatever localhost server it targets, so be sure the instance is disposable; it does **not** enforce a DB path. The branding check temporarily changes and restores the event name/date in the fixed fixture DB.
+
+The `db:seed` command resets the selected database and must never be run against real event data. No camera or push‑delivery verification is claimed.
+
+```bash
+node --experimental-strip-types --test tests/*.test.mjs
+node tests/demo-flow.check.mjs http://localhost:3100
+node tests/event-branding.check.mjs
+```
 
 ## Platform notes
 

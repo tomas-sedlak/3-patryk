@@ -6,14 +6,39 @@ import Link from "next/link";
 export function FeedbackClient({ sessionId }: { sessionId: string }) {
   const [done, setDone] = useState(false);
   const [comment, setComment] = useState("");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function send(rating: number) {
-    await fetch("/api/feedback", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ sessionId, rating, comment }),
-    });
-    setDone(true);
+    if (pending) return;
+    setPending(true);
+    setError(null);
+
+    try {
+      const res = await fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId, rating, comment }),
+      });
+
+      if (!res.ok) {
+        setError("Could not save your feedback. Please try again.");
+        return;
+      }
+
+      try {
+        await res.json();
+      } catch {
+        setError("Could not save your feedback. Please try again.");
+        return;
+      }
+
+      setDone(true);
+    } catch {
+      setError("Network error. Please check your connection and try again.");
+    } finally {
+      setPending(false);
+    }
   }
 
   if (done) {
@@ -31,16 +56,19 @@ export function FeedbackClient({ sessionId }: { sessionId: string }) {
     <div className="panel space-y-4 p-5">
       <div className="flex justify-center gap-3">
         {[
-          { r: 3, label: "👍" },
-          { r: 2, label: "😐" },
-          { r: 1, label: "👎" },
+          { r: 3, label: "👍", aria: "Positive feedback" },
+          { r: 2, label: "😐", aria: "Neutral feedback" },
+          { r: 1, label: "👎", aria: "Negative feedback" },
         ].map((x) => (
           <button
             key={x.r}
             className="btn btn-ghost text-3xl"
             onClick={() => send(x.r)}
+            disabled={pending}
+            aria-label={x.aria}
+            aria-busy={pending}
           >
-            {x.label}
+            <span aria-hidden="true">{x.label}</span>
           </button>
         ))}
       </div>
@@ -49,7 +77,15 @@ export function FeedbackClient({ sessionId }: { sessionId: string }) {
         placeholder="Optional one-liner"
         value={comment}
         onChange={(e) => setComment(e.target.value)}
+        maxLength={500}
+        aria-label="Optional feedback comment"
+        disabled={pending}
       />
+      {error ? (
+        <p role="alert" style={{ color: "var(--danger)" }}>
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }
