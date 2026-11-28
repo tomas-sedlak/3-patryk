@@ -4,19 +4,29 @@ import { getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { getDemoTimeOfDay } from "@/lib/demo-clock";
 import { OrganizerClient } from "./OrganizerClient";
+import { OrganizerOperations } from "./OrganizerOperations";
 
 export default async function OrganizerPage() {
   const user = await getSessionUser();
   if (!user) redirect("/");
   if (user.role !== "organizer") redirect("/home");
 
-  const [now, tickets, photos, help, feedback, sessions] = await Promise.all([
+  const [now, tickets, photos, help, feedback, sessions, attendees, venues] = await Promise.all([
     getDemoTimeOfDay(),
     prisma.ticket.findMany({ include: { user: true } }),
     prisma.photo.findMany({ orderBy: { createdAt: "desc" }, take: 30 }),
     prisma.helpRequest.findMany({ orderBy: { createdAt: "desc" }, take: 20 }),
     prisma.feedback.findMany(),
-    prisma.session.findMany({ include: { venue: true }, orderBy: { start: "asc" } }),
+    prisma.session.findMany({
+      include: { venue: true, _count: { select: { picks: true, checkIns: true } } },
+      orderBy: { start: "asc" },
+    }),
+    prisma.user.findMany({
+      where: { role: { in: ["attendee", "guest", "speaker"] } },
+      include: { ticket: true, picks: { include: { session: true } } },
+      orderBy: { name: "asc" },
+    }),
+    prisma.venue.findMany({ orderBy: { name: "asc" } }),
   ]);
 
   const checkedIn = tickets.filter((t) => t.checkedInAt).length;
@@ -57,6 +67,21 @@ export default async function OrganizerPage() {
           <p className="display text-3xl font-bold">{now}</p>
         </div>
       </div>
+
+      <OrganizerOperations
+        attendees={attendees.map((a) => ({
+          id: a.id, name: a.name, email: a.email, role: a.role,
+          isInternational: a.isInternational,
+          checkedInAt: a.ticket?.checkedInAt?.toISOString() ?? null,
+          sessionTitles: a.picks.map((p) => p.session.title),
+        }))}
+        sessions={sessions.map((s) => ({
+          id: s.id, title: s.title, start: s.start, end: s.end,
+          venueId: s.venueId, venueName: s.venue.name,
+          picks: s._count.picks, checkIns: s._count.checkIns,
+        }))}
+        venues={venues.map((v) => ({ id: v.id, name: v.name }))}
+      />
 
       <OrganizerClient
         sessions={sessions.map((s) => ({ id: s.id, title: s.title }))}

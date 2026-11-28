@@ -54,6 +54,21 @@ Open [http://localhost:3000](http://localhost:3000).
 - `/gallery` crowd photos · `/profile` handshake QR · `/recap`
 - `/staff/scan` · `/speaker/[sessionId]` · `/organizer`
 
+## Organizer operations
+
+Sign in with `organizer@daypath.dev` and open `/organizer`:
+
+- **Programme manager:** edit session titles, start/end times, and rooms without changing source files. Saves reject invalid times, rooms from another event, and overlapping bookings in the same room. Adjacent sessions and parallel sessions in different rooms are allowed. Agenda picks and session check-ins remain attached to the session.
+- **Attendee directory:** search by name or email, filter arrived/expected attendees and international guests, and see breakout choices. Speakers are included; staff and organizer accounts are excluded. “Expected” includes people who have registered but do not yet have a ticket.
+- **Export filtered CSV:** download the currently visible attendees, arrival timestamps, and breakout choices. Spreadsheet formulas in attendee-provided values are escaped.
+- **Refresh arrivals:** retrieve current check-in data. Saved programme changes appear when attendees refresh their agenda; use the existing Web Push controls to announce a change. Edits are stored in the database; reseeding replaces them with `data/event.json`.
+
+Run organizer validation tests with Node.js 22.18+:
+
+```bash
+node --experimental-strip-types --test tests/organizer.test.mjs
+```
+
 ## Notes
 
 - iOS Web Push requires **Add to Home Screen**.

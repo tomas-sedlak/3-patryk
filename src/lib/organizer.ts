@@ -1,0 +1,77 @@
+export type OrganizerAttendee = {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  isInternational: boolean;
+  checkedInAt: string | null;
+  sessionTitles: string[];
+};
+
+export type OrganizerSession = {
+  id: string;
+  title: string;
+  start: string;
+  end: string;
+  venueId: string;
+  venueName: string;
+  picks: number;
+  checkIns: number;
+};
+
+type SessionEdit = Pick<OrganizerSession, "id" | "title" | "start" | "end" | "venueId">;
+
+export function validateSessionEdit(input: unknown):
+  | { value: SessionEdit; error?: never }
+  | { error: string; value?: never } {
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    return { error: "A session update is required." };
+  }
+  const body = input as Record<string, unknown>;
+  const { id, title, start, end, venueId } = body;
+  if (typeof id !== "string" || !id || typeof venueId !== "string" || !venueId) {
+    return { error: "Select a session and a room." };
+  }
+  if (typeof title !== "string" || !title.trim() || title.trim().length > 200) {
+    return { error: "Use a session title between 1 and 200 characters." };
+  }
+  const time = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+  if (typeof start !== "string" || typeof end !== "string" || !time.test(start) || !time.test(end)) {
+    return { error: "Use valid times in HH:MM format." };
+  }
+  if (start >= end) {
+    return { error: "The session must end after it starts, on the same day." };
+  }
+  return { value: { id, title: title.trim(), start, end, venueId } };
+}
+
+export function roomClashes(
+  edit: SessionEdit,
+  sessions: Pick<OrganizerSession, "id" | "venueId" | "start" | "end" | "title">[],
+) {
+  return sessions.filter((session) =>
+    session.id !== edit.id && session.venueId === edit.venueId &&
+    session.start < edit.end && session.end > edit.start,
+  );
+}
+
+function csvCell(value: string) {
+  // Spreadsheets must treat attendee-provided values as text, including formulas.
+  const safe = /^[=+\-@\t\r\n]/.test(value.trimStart()) || /^[\t\r\n]/.test(value)
+    ? `'${value}` : value;
+  return `"${safe.replaceAll('"', '""')}"`;
+}
+
+export function attendeeCsv(attendees: OrganizerAttendee[]) {
+  const rows = [
+    ["Name", "Email", "Role", "International guest", "Arrival", "Checked in at (UTC)", "Selected sessions"],
+    ...attendees.map((attendee) => [
+      attendee.name, attendee.email, attendee.role,
+      attendee.isInternational ? "Yes" : "No",
+      attendee.checkedInAt ? "Arrived" : "Expected",
+      attendee.checkedInAt ?? "",
+      attendee.sessionTitles.join("; "),
+    ]),
+  ];
+  return "\ufeff" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
+}
