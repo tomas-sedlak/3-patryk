@@ -1,0 +1,179 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Event {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  date      String
+  timezone  String
+  mapImage  String
+  config    String   // JSON blob
+  createdAt DateTime @default(now())
+  venues    Venue[]
+  sessions  Session[]
+}
+
+model Venue {
+  id        String    @id
+  name      String
+  mapX      Float?
+  mapY      Float?
+  eventId   String
+  event     Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  sessions  Session[]
+}
+
+model Session {
+  id            String   @id
+  title         String
+  start         String
+  end           String
+  track         String?
+  parallelGroup String?
+  materialsUrl  String?
+  venueId       String
+  venue         Venue    @relation(fields: [venueId], references: [id])
+  eventId       String
+  event         Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  picks         AgendaPick[]
+  checkIns      SessionCheckIn[]
+  feedback      Feedback[]
+  deck          Deck?
+  deckState     DeckState?
+  photos        Photo[]
+}
+
+model User {
+  id              String   @id @default(cuid())
+  name            String
+  email           String   @unique
+  role            String   @default("attendee") // attendee | guest | staff | speaker | organizer
+  locale          String   @default("en")
+  interests       String   @default("[]") // JSON array
+  isInternational Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  ticket          Ticket?
+  picks           AgendaPick[]
+  pushSubs        PushSubscription[]
+  checkIns        SessionCheckIn[]
+  handshakesFrom  Handshake[] @relation("from")
+  handshakesTo    Handshake[] @relation("to")
+  feedback        Feedback[]
+  photos          Photo[]
+}
+
+model Ticket {
+  id          String    @id @default(cuid())
+  userId      String    @unique
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash   String
+  walletPassId String?
+  checkedInAt DateTime?
+  createdAt   DateTime  @default(now())
+}
+
+model AgendaPick {
+  id        String  @id @default(cuid())
+  userId    String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionId String
+  session   Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  groupKey  String
+
+  @@unique([userId, groupKey])
+}
+
+model PushSubscription {
+  id       String @id @default(cuid())
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint String @unique
+  p256dh   String
+  auth     String
+}
+
+model SessionCheckIn {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionId String
+  session   Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  at        DateTime @default(now())
+
+  @@unique([userId, sessionId])
+}
+
+model Handshake {
+  id         String   @id @default(cuid())
+  fromUserId String
+  toUserId   String
+  fromUser   User     @relation("from", fields: [fromUserId], references: [id], onDelete: Cascade)
+  toUser     User     @relation("to", fields: [toUserId], references: [id], onDelete: Cascade)
+  at         DateTime @default(now())
+
+  @@unique([fromUserId, toUserId])
+}
+
+model Feedback {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionId String
+  session   Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
+
+  @@unique([userId, sessionId])
+}
+
+model Deck {
+  id        String  @id @default(cuid())
+  sessionId String  @unique
+  session   Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  title     String
+  slides    String  @default("[]") // JSON array of image paths
+}
+
+model DeckState {
+  id           String   @id @default(cuid())
+  sessionId    String   @unique
+  session      Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  currentIndex Int      @default(0)
+  isLive       Boolean  @default(false)
+  updatedAt    DateTime @updatedAt
+}
+
+model Photo {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionId String?
+  session   Session? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  url       String
+  caption   String?
+  approved  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model DemoClock {
+  id        String   @id @default("global")
+  offsetMs  Int      @default(0)
+  frozenAt  String?  // ISO time of day override like "10:55"
+  updatedAt DateTime @updatedAt
+}
+
+model HelpRequest {
+  id        String   @id @default(cuid())
+  userId    String?
+  message   String
+  resolved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
