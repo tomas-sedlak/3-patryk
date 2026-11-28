@@ -9,6 +9,8 @@
     "lint": "eslint",
     "ai": "node scripts/perun.mjs",
     "ai:test": "node --test tests/perun.test.mjs",
+    "ai:agent": "node scripts/perun-agent.mjs",
+    "ai:agent:test": "node --test tests/perun-agent*.test.mjs",
     "db:seed": "tsx prisma/seed.ts",
     "db:reset": "prisma migrate reset --force",
     "postinstall": "prisma generate"

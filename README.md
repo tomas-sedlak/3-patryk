@@ -86,6 +86,27 @@ npm run ai:test
 
 Prompts can also be piped to `npm run ai -- --input -`. Keep prompt/response files in `.perun/` (ignored). Review generated code and run project checks before using it. Only send relevant code and requirements; leave out secrets and attendee data. The helper reports failures and truncated responses rather than silently accepting incomplete code.
 
+### PERUN coding subagent
+
+The local worker can request file tools through the API and complete a small coding task. Permissions are enforced by the local runner; it does not inherit unrestricted access to your computer.
+
+```bash
+npm run ai:agent -- --task "Read src/lib/tasks.ts and write tests for its date validation in tests/date-validation.test.mjs. Change only that test file."
+npm run ai:agent -- --input .perun/task.txt
+npm run ai:agent -- --task "Review src/lib/organizer.ts for edge cases" --read-only
+npm run ai:agent -- --help
+npm run ai:agent:test
+```
+
+| Default permission | Scope |
+| --- | --- |
+| Read/list | Project text source and documentation |
+| Write | Text files under `src/`, `tests/`, `public/`, `data/` |
+| Blocked files | Secrets, `.env*`, databases, credentials, Git internals, generated/dependency folders, links, agent instructions |
+| Blocked actions | Shell commands, installing packages, Git operations, changing permissions, outside-project access, D drive |
+
+Existing files in permitted folders can be overwritten. Give the worker a small, explicit task and review its diff before running generated code. It reports changed files and stops at a bounded turn/tool/context limit. Its final API turn requests a summary without further tool access. Use `--max-turns` (1–12), `--max-tokens` (256–4096), or `--model` to override the defaults. Broader actions remain with the supervising agent and the normal approval system; the worker cannot approve itself.
+
 ## Platform notes
 
 - iOS Web Push requires **Add to Home Screen**.
