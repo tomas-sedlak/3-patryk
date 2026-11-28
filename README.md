@@ -60,7 +60,7 @@ Sign in with `organizer@daypath.dev` and open `/organizer`:
 
 - **Event planning board:** create and assign tasks before, during, and after the event, with deadlines and progress. Start with nine reusable tasks dated relative to the event date. Repeating the template request preserves existing tasks, owners, and completion. Open tasks appear first, ordered by deadline; completed tasks move to the end. Filter by phase and completion, or refresh for a teammate's changes. Owner names are labels and do not send notifications.
 
-- **Help desk** – Refreshes manually and every 30 seconds while visible; lists unresolved requests first; filters by All/Open/Resolved; supports Resolve and Reopen actions; rows remain unchanged when a resolve/reopen request fails (Refresh DOES load new data); displays errors if server updates fail; Attendee Help form retains the message on failure and blocks duplicate sends during pending or success windows.  
+- **Help desk** – Refreshes manually and every 30 seconds while visible; lists unresolved requests first; filters by All/Open/Resolved; supports Resolve and Reopen actions; rows remain unchanged when a resolve/reopen request fails (Refresh DOES load new data); displays errors if server updates fail; Attendee Help form retains the message on failure and blocks duplicate sends during pending or success windows.
 - **CSV export** – Full organizer export now quotes commas, newlines, and double quotes, sanitizes formula‑starting prefixes, and preserves the original section/key/value structure.
 
 - **Programme manager:** edit session titles, start/end times, and rooms without changing source files. Saves reject invalid times, rooms from another event, and overlapping bookings in the same room. Adjacent sessions and parallel sessions in different rooms are allowed. Agenda picks and session check-ins remain attached to the session.
@@ -120,4 +120,3 @@ Existing files in permitted folders can be overwritten. Give the worker a small,
 - iOS Web Push requires **Add to Home Screen**.
 - Google Wallet API is optional; the entrance QR is a real signed token either way.
 - HTTPS (e.g. Vercel) is required for camera + push in real venues.
-
