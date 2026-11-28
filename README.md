@@ -58,6 +58,8 @@ Open [http://localhost:3000](http://localhost:3000).
 
 Sign in with `organizer@daypath.dev` and open `/organizer`:
 
+- **Event settings:** The organizer can edit the event’s name, date, timezone, and the root‑relative path to a local image. Only the format of dates, timezones, and the path is validated—file existence isn’t checked, so the organizer must ensure the asset exists. Changes are saved to the database/config without reseeding, preserving sessions, attendees, tasks, and all current deadlines/times. `data/event.json` remains unchanged; reseeding would overwrite these settings.
+
 - **Event planning board:** create and assign tasks before, during, and after the event, with deadlines and progress. Start with nine reusable tasks dated relative to the event date. Repeating the template request preserves existing tasks, owners, and completion. Open tasks appear first, ordered by deadline; completed tasks move to the end. Filter by phase and completion, or refresh for a teammate's changes. Owner names are labels and do not send notifications.
 
 - **Help desk** – Refreshes manually and every 30 seconds while visible; lists unresolved requests first; filters by All/Open/Resolved; supports Resolve and Reopen actions; rows remain unchanged when a resolve/reopen request fails (Refresh DOES load new data); displays errors if server updates fail; Attendee Help form retains the message on failure and blocks duplicate sends during pending or success windows.

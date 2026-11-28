@@ -6,6 +6,7 @@ import { getDemoTimeOfDay } from "@/lib/demo-clock";
 import { OrganizerClient } from "./OrganizerClient";
 import { OrganizerOperations } from "./OrganizerOperations";
 import { TaskBoard } from "./TaskBoard";
+import { EventSettings } from "./EventSettings";
 import type { OrganizerTask } from "@/lib/tasks";
 
 export default async function OrganizerPage() {
@@ -70,6 +71,8 @@ export default async function OrganizerPage() {
           <p className="display text-3xl font-bold">{now}</p>
         </div>
       </div>
+
+      {event && <EventSettings initialEvent={{ name: event.name, date: event.date, timezone: event.timezone, mapImage: event.mapImage }} />}
 
       {event && <TaskBoard initialTasks={event.tasks.map((task) => ({
         id: task.id, title: task.title, owner: task.owner,
