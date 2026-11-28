@@ -58,6 +58,8 @@ Open [http://localhost:3000](http://localhost:3000).
 
 Sign in with `organizer@daypath.dev` and open `/organizer`:
 
+- **Event planning board:** create and assign tasks before, during, and after the event, with deadlines and progress. Start with nine reusable tasks dated relative to the event date. Repeating the template request preserves existing tasks, owners, and completion. Open tasks appear first, ordered by deadline; completed tasks move to the end. Filter by phase and completion, or refresh for a teammate's changes. Owner names are labels and do not send notifications.
+
 - **Programme manager:** edit session titles, start/end times, and rooms without changing source files. Saves reject invalid times, rooms from another event, and overlapping bookings in the same room. Adjacent sessions and parallel sessions in different rooms are allowed. Agenda picks and session check-ins remain attached to the session.
 - **Attendee directory:** search by name or email, filter arrived/expected attendees and international guests, and see breakout choices. Speakers are included; staff and organizer accounts are excluded. “Expected” includes people who have registered but do not yet have a ticket.
 - **Export filtered CSV:** download the currently visible attendees, arrival timestamps, and breakout choices. Spreadsheet formulas in attendee-provided values are escaped.
@@ -67,7 +69,10 @@ Run organizer validation tests with Node.js 22.18+:
 
 ```bash
 node --experimental-strip-types --test tests/organizer.test.mjs
+node --experimental-strip-types --test tests/tasks.test.mjs tests/task-order.test.mjs
 ```
+
+After pulling the planning-board feature, apply the additive migration with `npx prisma migrate deploy` and regenerate the client with `npx prisma generate`. No reset or reseed is needed; existing event data is preserved. A full demo reset also clears event tasks.
 
 ## PERUN coding workflow
 

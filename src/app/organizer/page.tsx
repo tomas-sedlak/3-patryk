@@ -5,13 +5,15 @@ import { prisma } from "@/lib/db";
 import { getDemoTimeOfDay } from "@/lib/demo-clock";
 import { OrganizerClient } from "./OrganizerClient";
 import { OrganizerOperations } from "./OrganizerOperations";
+import { TaskBoard } from "./TaskBoard";
+import type { OrganizerTask } from "@/lib/tasks";
 
 export default async function OrganizerPage() {
   const user = await getSessionUser();
   if (!user) redirect("/");
   if (user.role !== "organizer") redirect("/home");
 
-  const [now, tickets, photos, help, feedback, sessions, attendees, venues] = await Promise.all([
+  const [now, tickets, photos, help, feedback, sessions, attendees, venues, event] = await Promise.all([
     getDemoTimeOfDay(),
     prisma.ticket.findMany({ include: { user: true } }),
     prisma.photo.findMany({ orderBy: { createdAt: "desc" }, take: 30 }),
@@ -27,6 +29,7 @@ export default async function OrganizerPage() {
       orderBy: { name: "asc" },
     }),
     prisma.venue.findMany({ orderBy: { name: "asc" } }),
+    prisma.event.findFirst({ include: { tasks: { orderBy: { createdAt: "asc" } } } }),
   ]);
 
   const checkedIn = tickets.filter((t) => t.checkedInAt).length;
@@ -67,6 +70,13 @@ export default async function OrganizerPage() {
           <p className="display text-3xl font-bold">{now}</p>
         </div>
       </div>
+
+      {event && <TaskBoard initialTasks={event.tasks.map((task) => ({
+        id: task.id, title: task.title, owner: task.owner,
+        phase: task.phase as OrganizerTask["phase"], status: task.status as OrganizerTask["status"], dueDate: task.dueDate,
+      }))} today={new Intl.DateTimeFormat("en-CA", {
+        timeZone: event.timezone, year: "numeric", month: "2-digit", day: "2-digit",
+      }).format(new Date())} />}
 
       <OrganizerOperations
         attendees={attendees.map((a) => ({

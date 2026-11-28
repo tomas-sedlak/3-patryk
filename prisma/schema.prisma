@@ -18,6 +18,24 @@ model Event {
   createdAt DateTime @default(now())
   venues    Venue[]
   sessions  Session[]
+  tasks     EventTask[]
+}
+
+model EventTask {
+  id          String   @id @default(cuid())
+  eventId     String
+  event       Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  title       String
+  owner       String   @default("")
+  phase       String   @default("before")
+  status      String   @default("todo")
+  dueDate     String?
+  templateKey String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([eventId, templateKey])
+  @@index([eventId])
 }
 
 model Venue {
