@@ -55,7 +55,7 @@ export function roomClashes(
   );
 }
 
-function csvCell(value: string) {
+export function csvCell(value: string) {
   // Spreadsheets must treat attendee-provided values as text, including formulas.
   const safe = /^[=+\-@\t\r\n]/.test(value.trimStart()) || /^[\t\r\n]/.test(value)
     ? `'${value}` : value;

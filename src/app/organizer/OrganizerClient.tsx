@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { HelpDesk } from "./HelpDesk";
 
 export function OrganizerClient({
   sessions,
@@ -14,7 +15,6 @@ export function OrganizerClient({
   initialTime: string;
 }) {
   const [photos, setPhotos] = useState(initialPhotos);
-  const [help, setHelp] = useState(initialHelp);
   const [time, setTime] = useState(initialTime);
   const [message, setMessage] = useState("Room change: Breakout 1 moves to Congress Hall");
   const [status, setStatus] = useState("");
@@ -52,15 +52,6 @@ export function OrganizerClient({
       body: JSON.stringify({ approved }),
     });
     setPhotos((prev) => prev.map((p) => (p.id === id ? { ...p, approved } : p)));
-  }
-
-  async function resolveHelp(id: string) {
-    await fetch("/api/help", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, resolved: true }),
-    });
-    setHelp((prev) => prev.map((h) => (h.id === id ? { ...h, resolved: true } : h)));
   }
 
   return (
@@ -136,25 +127,7 @@ export function OrganizerClient({
         </div>
       </section>
 
-      <section className="panel space-y-3 p-4">
-        <h2 className="font-semibold">Help desk</h2>
-        {help.length === 0 && <p className="text-sm text-[var(--muted)]">Quiet for now.</p>}
-        {help.map((h) => (
-          <div
-            key={h.id}
-            className={`rounded-xl border border-[var(--line)] p-3 text-sm ${
-              h.resolved ? "opacity-50" : ""
-            }`}
-          >
-            <p>{h.message}</p>
-            {!h.resolved && (
-              <button className="btn btn-ghost mt-2 text-xs" onClick={() => resolveHelp(h.id)}>
-                Resolve
-              </button>
-            )}
-          </div>
-        ))}
-      </section>
+      <HelpDesk initialRequests={initialHelp} />
     </div>
   );
 }

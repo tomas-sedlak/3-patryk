@@ -17,7 +17,7 @@ export default async function OrganizerPage() {
     getDemoTimeOfDay(),
     prisma.ticket.findMany({ include: { user: true } }),
     prisma.photo.findMany({ orderBy: { createdAt: "desc" }, take: 30 }),
-    prisma.helpRequest.findMany({ orderBy: { createdAt: "desc" }, take: 20 }),
+    prisma.helpRequest.findMany({ orderBy: [{ resolved: "asc" }, { createdAt: "desc" }], take: 50 }),
     prisma.feedback.findMany(),
     prisma.session.findMany({
       include: { venue: true, _count: { select: { picks: true, checkIns: true } } },
