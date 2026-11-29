@@ -30,14 +30,14 @@ export default async function LandingPage() {
 
   return (
     <main className="fade-up">
-      <div className="mb-10 pt-6">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.28em] text-[var(--accent-2)]">
+      <div className="mb-6 pt-2">
+        <p className="mb-3 text-xs font-semibold font-medium text-[var(--accent-2)]">
           {formatEventDate(event.date)}
         </p>
-        <h1 className="display break-words text-[clamp(1.75rem,9vw,2.25rem)] font-extrabold leading-[0.95] sm:text-6xl">
+        <h1 className="display break-words text-3xl font-semibold leading-tight sm:text-4xl">
           {event.name}
         </h1>
-        <p className="mt-4 max-w-md text-lg text-[var(--muted)]">
+        <p className="mt-3 max-w-md text-base text-[var(--muted)]">
           Daypath is your badge, personal agenda, live slides, and crowd gallery — in the browser.
         </p>
       </div>

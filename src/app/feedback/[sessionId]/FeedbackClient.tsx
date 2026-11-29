@@ -54,15 +54,25 @@ export function FeedbackClient({ sessionId }: { sessionId: string }) {
 
   return (
     <div className="panel space-y-4 p-5">
-      <div className="flex justify-center gap-3">
+      <p className="text-sm text-[var(--muted)]">Add an optional comment, then choose a rating to send.</p>
+      <input
+        className="input"
+        placeholder="Optional comment"
+        value={comment}
+        onChange={(e) => setComment(e.target.value)}
+        maxLength={500}
+        aria-label="Optional feedback comment"
+        disabled={pending}
+      />
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         {[
-          { r: 3, label: "👍", aria: "Positive feedback" },
-          { r: 2, label: "😐", aria: "Neutral feedback" },
-          { r: 1, label: "👎", aria: "Negative feedback" },
+          { r: 3, label: "Positive", aria: "Positive feedback" },
+          { r: 2, label: "Neutral", aria: "Neutral feedback" },
+          { r: 1, label: "Needs attention", aria: "Negative feedback" },
         ].map((x) => (
           <button
             key={x.r}
-            className="btn btn-ghost text-3xl"
+            className="btn btn-ghost text-sm"
             onClick={() => send(x.r)}
             disabled={pending}
             aria-label={x.aria}
@@ -72,15 +82,6 @@ export function FeedbackClient({ sessionId }: { sessionId: string }) {
           </button>
         ))}
       </div>
-      <input
-        className="input"
-        placeholder="Optional one-liner"
-        value={comment}
-        onChange={(e) => setComment(e.target.value)}
-        maxLength={500}
-        aria-label="Optional feedback comment"
-        disabled={pending}
-      />
       {error ? (
         <p role="alert" style={{ color: "var(--danger)" }}>
           {error}

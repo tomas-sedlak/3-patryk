@@ -58,6 +58,10 @@ Open [http://localhost:3000](http://localhost:3000).
 
 Sign in with `organizer@daypath.dev` and open `/organizer`:
 
+The workspace uses a desktop sidebar and a mobile **Workspace section** picker. **Overview** shows event statistics and shortcuts; **Planning** contains the checklist; **Programme** contains rooms and sessions; **Attendees** manages arrivals; **Communications** contains notices, push announcements, and the help desk; **Feedback** shows reviews; **Gallery** handles moderation; **Settings** contains event details, the full CSV export, and the demo clock. Sections have shareable URLs such as `/organizer?section=planning`. Switching sections keeps unsaved forms and filters in place, and browser Back/Forward returns to earlier sections. The **Run sheet** link remains available in the workspace header.
+
+Every screen has a **System / Light / Dark** appearance selector. System follows the device appearance; a manual selection is remembered in this browser. The interface uses the platform's system font and adjusts its surfaces and controls for both themes. Printed run sheets use dark text on white regardless of appearance.
+
 - **Event settings:** The organizer can edit the event’s name, date, timezone, and the root‑relative path to a local image. Only the format of dates, timezones, and the path is validated—file existence isn’t checked, so the organizer must ensure the asset exists. Changes are saved to the database/config without reseeding, preserving sessions, attendees, tasks, and all current deadlines/times. `data/event.json` remains unchanged; reseeding would overwrite these settings.
 
 - **Event planning board:** create and assign tasks before, during, and after the event, with deadlines and progress. Start with nine reusable tasks dated relative to the event date. Repeating the template request preserves existing tasks, owners, and completion. Open tasks appear first, ordered by deadline; completed tasks move to the end. Filter by phase and completion, or refresh for a teammate's changes. Owner names are labels and do not send notifications.

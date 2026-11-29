@@ -200,7 +200,7 @@ export const FeedbackReport: React.FC<FeedbackReportProps> = ({ sessions, respon
           })}
         </div>
       ) : (
-        <p className="text-center text-gray-500 mt-8">
+        <p className="text-center text-[var(--muted)] mt-8">
           {responses.length === 0 ? "No feedback received yet." : "No feedback matches these filters."}
         </p>
       )}

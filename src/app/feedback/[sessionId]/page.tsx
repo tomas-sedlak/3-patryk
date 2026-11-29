@@ -18,8 +18,8 @@ export default async function FeedbackPage({ params }: Props) {
   return (
     <main className="fade-up space-y-5">
       <header>
-        <p className="text-xs uppercase tracking-[0.25em] text-[var(--accent-2)]">Pulse</p>
-        <h1 className="display text-4xl font-bold">How was it?</h1>
+        <p className="text-xs font-medium text-[var(--accent-2)]">Pulse</p>
+        <h1 className="display text-3xl font-bold">How was it?</h1>
         <p className="mt-2 text-[var(--muted)]">
           {session.title} · {session.venue.name}
         </p>

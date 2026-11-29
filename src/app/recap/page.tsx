@@ -28,13 +28,13 @@ export default async function RecapPage() {
     getEvent(),
   ]);
 
-  const ratingLabel = (r: number) => (r === 3 ? "👍" : r === 2 ? "😐" : "👎");
+  const ratingLabel = (r: number) => (r === 3 ? "Positive" : r === 2 ? "Neutral" : "Needs attention");
 
   return (
     <main className="fade-up space-y-5">
       <header>
-        <p className="text-xs uppercase tracking-[0.25em] text-[var(--accent-2)]">After</p>
-        <h1 className="display text-4xl font-bold">Your {event.name} story</h1>
+        <p className="text-xs font-medium text-[var(--accent-2)]">After</p>
+        <h1 className="display text-3xl font-bold">Your {event.name} story</h1>
       </header>
 
       <section className="panel p-5">
@@ -75,7 +75,7 @@ export default async function RecapPage() {
           <ul className="mt-2 space-y-1 text-sm">
             {feedback.map((f) => (
               <li key={f.id}>
-                {ratingLabel(f.rating)} {f.session.title}
+                {f.session.title} · {ratingLabel(f.rating)}
               </li>
             ))}
           </ul>

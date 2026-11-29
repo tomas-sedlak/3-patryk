@@ -62,8 +62,10 @@ export function RegisterForm() {
         }}
       >
         <div>
-          <label className="mb-1.5 block text-sm text-[var(--muted)]">Name</label>
+          <label htmlFor="registration-name" className="mb-1.5 block text-sm text-[var(--muted)]">Name</label>
           <input
+            id="registration-name"
+            autoComplete="name"
             className="input"
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -72,8 +74,10 @@ export function RegisterForm() {
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-sm text-[var(--muted)]">Email</label>
+          <label htmlFor="registration-email" className="mb-1.5 block text-sm text-[var(--muted)]">Email</label>
           <input
+            id="registration-email"
+            autoComplete="email"
             className="input"
             type="email"
             value={email}
@@ -98,6 +102,7 @@ export function RegisterForm() {
               <button
                 key={tag}
                 type="button"
+                aria-pressed={interests.includes(tag)}
                 className={`chip ${interests.includes(tag) ? "active" : ""}`}
                 onClick={() => toggleInterest(tag)}
               >
@@ -113,7 +118,7 @@ export function RegisterForm() {
       </form>
 
       <div>
-        <p className="mb-2 text-center text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
+        <p className="mb-2 text-center text-xs font-medium text-[var(--muted)]">
           Demo jump-in
         </p>
         <div className="flex flex-wrap justify-center gap-2">

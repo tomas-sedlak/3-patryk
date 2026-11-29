@@ -2,6 +2,7 @@
 
 import { useRef, useState, useTransition, type FormEvent } from "react";
 import SessionCreator from "./SessionCreator";
+import { OrganizerSection } from "./OrganizerWorkspace";
 import { useRouter } from "next/navigation";
 import { attendeeCsv, programmeCsv, type OrganizerAttendee, type OrganizerSession } from "@/lib/organizer";
 
@@ -225,7 +226,8 @@ export function OrganizerOperations({ attendees, sessions, venues }: {
   }
 
   return (
-    <div className="space-y-4">
+    <>
+      <OrganizerSection name="programme">
       <section className="panel space-y-4 p-4" aria-labelledby="programme-heading">
         <div>
           <h2 id="programme-heading" className="text-xl font-semibold">Programme manager</h2>
@@ -249,7 +251,8 @@ export function OrganizerOperations({ attendees, sessions, venues }: {
             session={session} venues={venues} onSaved={(updated) => onSaved(updated, source)} />;
         })}
       </section>
-
+      </OrganizerSection>
+      <OrganizerSection name="attendees">
       <section className="panel space-y-4 p-4" aria-labelledby="attendees-heading">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -343,6 +346,7 @@ export function OrganizerOperations({ attendees, sessions, venues }: {
           ))}
         </ul>
       </section>
-    </div>
+      </OrganizerSection>
+    </>
   );
 }

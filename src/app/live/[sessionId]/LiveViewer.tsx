@@ -48,7 +48,7 @@ export function LiveViewer({
             {slides.length ? `${index + 1} / ${slides.length}` : "No slides"}
           </span>
         </div>
-        <div className="relative aspect-video bg-black">
+        <div className="relative aspect-video bg-[var(--bg-elevated)]">
           {slide ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={slide} alt={`Slide ${index + 1}`} className="h-full w-full object-contain" />

@@ -20,10 +20,10 @@ export default async function HomePage() {
   return (
     <main className="fade-up space-y-5">
       <header>
-        <p className="text-xs uppercase tracking-[0.25em] text-[var(--accent-2)]">
+        <p className="text-xs font-medium text-[var(--accent-2)]">
           {event.name}
         </p>
-        <h1 className="display mt-1 text-4xl font-bold">Hey, {user.name.split(" ")[0]}</h1>
+        <h1 className="display mt-1 text-3xl font-bold">Hello, {user.name.split(" ")[0]}</h1>
         <p className="mt-1 text-[var(--muted)]">
           Demo clock <span className="text-[var(--accent)]">{now}</span>
           {user.isInternational ? " · International guest" : ""}
@@ -35,8 +35,7 @@ export default async function HomePage() {
       <InstallHint />
 
       <section className="panel relative overflow-hidden p-5">
-        <div className="absolute -right-8 -top-8 size-32 rounded-full bg-[rgba(184,242,74,0.08)] blur-2xl" />
-        <div className="mb-3 flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
+        <div className="mb-3 flex items-center gap-2 text-xs font-medium text-[var(--muted)]">
           <span className="pulse-dot" /> Now / Next
         </div>
         {current ? (
@@ -65,7 +64,7 @@ export default async function HomePage() {
           <p className="text-[var(--muted)]">You’re clear for now — explore the gallery.</p>
         )}
         {needsBreakoutPick && (
-          <div className="mt-4 rounded-xl border border-[rgba(255,176,32,0.35)] bg-[rgba(255,176,32,0.08)] p-3 text-sm text-[var(--warn)]">
+          <div className="mt-4 rounded-xl border border-[var(--line)] bg-[var(--bg-elevated)] p-3 text-sm text-[var(--warn)]">
             Parallel breakouts overlap —{" "}
             <Link href="/agenda" className="underline">
               Build My Day
@@ -78,27 +77,27 @@ export default async function HomePage() {
       <PushOptIn />
 
       <section className="grid grid-cols-2 gap-3">
-        <Link href="/ticket" className="panel p-4 transition hover:border-[rgba(184,242,74,0.4)]">
+        <Link href="/ticket" className="panel p-4 transition hover:border-[var(--accent)]">
           <p className="text-xs text-[var(--muted)]">Entrance</p>
           <p className="mt-1 font-semibold">Wallet ticket</p>
         </Link>
-        <Link href="/gallery" className="panel p-4 transition hover:border-[rgba(184,242,74,0.4)]">
+        <Link href="/gallery" className="panel p-4 transition hover:border-[var(--accent)]">
           <p className="text-xs text-[var(--muted)]">Crowd</p>
           <p className="mt-1 font-semibold">Live gallery</p>
         </Link>
-        <Link href="/agenda" className="panel p-4 transition hover:border-[rgba(184,242,74,0.4)]">
+        <Link href="/agenda" className="panel p-4 transition hover:border-[var(--accent)]">
           <p className="text-xs text-[var(--muted)]">Schedule</p>
           <p className="mt-1 font-semibold">Build My Day</p>
         </Link>
-        <Link href="/profile" className="panel p-4 transition hover:border-[rgba(184,242,74,0.4)]">
+        <Link href="/profile" className="panel p-4 transition hover:border-[var(--accent)]">
           <p className="text-xs text-[var(--muted)]">Network</p>
           <p className="mt-1 font-semibold">Handshake QR</p>
         </Link>
-        <Link href="/map" className="panel p-4 transition hover:border-[rgba(184,242,74,0.4)]">
+        <Link href="/map" className="panel p-4 transition hover:border-[var(--accent)]">
           <p className="text-xs text-[var(--muted)]">Venue</p>
           <p className="mt-1 font-semibold">Find your room</p>
         </Link>
-        <Link href="/recap" className="panel p-4 transition hover:border-[rgba(184,242,74,0.4)]">
+        <Link href="/recap" className="panel p-4 transition hover:border-[var(--accent)]">
           <p className="text-xs text-[var(--muted)]">After</p>
           <p className="mt-1 font-semibold">Your event recap</p>
         </Link>

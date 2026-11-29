@@ -50,11 +50,11 @@ export function AgendaClient({
       {[...groups.entries()].map(([group, items]) => (
         <section key={group || items[0].id} className="panel p-4">
           {group ? (
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--warn)]">
+            <p className="mb-3 text-xs font-semibold font-medium text-[var(--warn)]">
               Parallel · choose one
             </p>
           ) : (
-            <p className="mb-3 text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
+            <p className="mb-3 text-xs font-medium text-[var(--muted)]">
               Main track
             </p>
           )}
@@ -67,7 +67,7 @@ export function AgendaClient({
                   key={s.id}
                   className={`rounded-xl border p-3 transition ${
                     selected && group
-                      ? "border-[rgba(184,242,74,0.5)] bg-[rgba(184,242,74,0.08)]"
+                      ? "border-[var(--accent)] bg-[var(--bg-elevated)]"
                       : "border-[var(--line)]"
                   } ${dimmed ? "opacity-45" : ""}`}
                 >

@@ -86,8 +86,8 @@ export function Scanner({ canEntrance }: { canEntrance: boolean }) {
       {error && <p className="text-[var(--danger)]">{error}</p>}
 
       {result && (
-        <div className="panel border-[rgba(184,242,74,0.45)] p-5">
-          <p className="text-sm uppercase tracking-[0.2em] text-[var(--accent)]">Success</p>
+        <div className="panel border-[var(--accent)] p-5">
+          <p className="text-sm font-medium text-[var(--accent)]">Success</p>
           {result.type === "entrance" && (
             <div className="mt-2">
               <p className="display text-2xl font-bold">

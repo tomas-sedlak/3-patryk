@@ -9,9 +9,9 @@ export function PushOptIn() {
     <div className="panel p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="font-semibold">Session nudges</p>
+          <p className="font-semibold">Event notifications</p>
           <p className="mt-1 text-sm text-[var(--muted)]">
-            We’ll only ping you about <em>your</em> sessions and live slides.
+            Receive event announcements, session reminders and live slide updates.
           </p>
           {message && <p className="mt-2 text-xs text-[var(--accent-2)]">{message}</p>}
         </div>

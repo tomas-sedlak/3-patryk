@@ -29,8 +29,8 @@ export default async function RoomPosterPage({ params }: Props) {
   return (
     <main className="fade-up space-y-5">
       <header>
-        <p className="text-xs uppercase tracking-[0.25em] text-[var(--accent-2)]">Room QR</p>
-        <h1 className="display text-4xl font-bold">{sessions[0].venue.name}</h1>
+        <p className="text-xs font-medium text-[var(--accent-2)]">Room QR</p>
+        <h1 className="display text-3xl font-bold">{sessions[0].venue.name}</h1>
         <p className="mt-2 text-[var(--muted)]">Print these posters for soft session check-in.</p>
       </header>
       {cards.map(({ session, qr }) => (

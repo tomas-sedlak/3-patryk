@@ -4,8 +4,8 @@
   "description": "Ticket, agenda, live slides, and gallery — no app download.",
   "start_url": "/home",
   "display": "standalone",
-  "background_color": "#07140f",
-  "theme_color": "#07140f",
+  "background_color": "#f5f5f7",
+  "theme_color": "#f5f5f7",
   "icons": [
     {
       "src": "/icons/icon-192.png",

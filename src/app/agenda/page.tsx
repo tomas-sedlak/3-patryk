@@ -16,8 +16,8 @@ export default async function AgendaPage() {
   return (
     <main className="fade-up space-y-5">
       <header>
-        <p className="text-xs uppercase tracking-[0.25em] text-[var(--accent-2)]">Agenda</p>
-        <h1 className="display text-4xl font-bold">Build My Day</h1>
+        <p className="text-xs font-medium text-[var(--accent-2)]">Agenda</p>
+        <h1 className="display text-3xl font-bold">Build My Day</h1>
         <p className="mt-2 text-[var(--muted)]">
           Pick one breakout when sessions run in parallel. That choice drives Now/Next and pushes.
         </p>

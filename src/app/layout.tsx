@@ -1,20 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk, Syne } from "next/font/google";
+import Link from "next/link";
 import { AppNav } from "@/components/AppNav";
+import { AppearanceSwitch } from "@/components/AppearanceSwitch";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
+import { appearanceBootstrap } from "@/lib/appearance";
 import "./globals.css";
-
-const display = Syne({
-  variable: "--font-display",
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
-});
-
-const body = Space_Grotesk({
-  variable: "--font-body",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
 
 export const metadata: Metadata = {
   title: "Daypath — TECH FORWARD",
@@ -28,18 +18,29 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#07140f",
+  themeColor: "#f5f5f7",
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} h-full`}>
+    <html lang="en" className="h-full" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: appearanceBootstrap }} />
+      </head>
       <body className="min-h-full antialiased">
         <ServiceWorkerRegister />
-        <div className="mx-auto min-h-full w-full max-w-3xl px-4 pb-28 pt-6 sm:px-6">
+        <header className="app-topbar">
+          <div className="app-topbar-inner">
+            <Link href="/" className="app-wordmark">Daypath</Link>
+            <div className="app-topbar-actions">
+              <Link href="/profile" className="app-profile-link">Profile</Link>
+              <AppearanceSwitch />
+            </div>
+          </div>
+        </header>
+        <div className="app-content">
           {children}
         </div>
         <AppNav />

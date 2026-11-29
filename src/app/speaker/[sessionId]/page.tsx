@@ -27,8 +27,8 @@ export default async function SpeakerPage({ params }: Props) {
     <main className="fade-up space-y-5">
       <header className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-[0.25em] text-[var(--accent-2)]">Speaker</p>
-          <h1 className="display text-4xl font-bold">Console</h1>
+          <p className="text-xs font-medium text-[var(--accent-2)]">Speaker</p>
+          <h1 className="display text-3xl font-bold">Console</h1>
         </div>
         <Link href="/organizer" className="btn btn-ghost text-xs">
           Organizer

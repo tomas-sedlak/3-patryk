@@ -14,8 +14,8 @@ export default async function ProfilePage() {
   return (
     <main className="fade-up space-y-5">
       <header>
-        <p className="text-xs uppercase tracking-[0.25em] text-[var(--accent-2)]">Profile</p>
-        <h1 className="display text-4xl font-bold">{user.name}</h1>
+        <p className="text-xs font-medium text-[var(--accent-2)]">Profile</p>
+        <h1 className="display text-3xl font-bold">{user.name}</h1>
         <p className="text-[var(--muted)]">
           {user.email}
           {user.isInternational ? " · International guest" : ""}

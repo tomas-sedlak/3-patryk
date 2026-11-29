@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { HelpDesk } from "./HelpDesk";
+import { OrganizerSection } from "./OrganizerWorkspace";
 
 export function OrganizerClient({
   sessions,
@@ -55,7 +56,13 @@ export function OrganizerClient({
   }
 
   return (
-    <div className="space-y-4">
+    <>
+      <OrganizerSection name="settings">
+      <section className="panel space-y-3 p-4">
+        <h2 className="font-semibold">Event data</h2>
+        <p className="text-sm text-[var(--muted)]">Download the event report as a CSV file.</p>
+        <a href="/api/export" className="btn btn-ghost text-sm">Export CSV</a>
+      </section>
       <section className="panel space-y-3 p-4">
         <h2 className="font-semibold">Demo clock</h2>
         <p className="text-sm text-[var(--muted)]">Current: {time}</p>
@@ -67,15 +74,18 @@ export function OrganizerClient({
           ))}
         </div>
       </section>
-
+      </OrganizerSection>
+      <OrganizerSection name="communications">
       <section className="panel space-y-3 p-4">
         <h2 className="font-semibold">Web Push</h2>
         <textarea
+          aria-label="Push announcement message"
           className="input min-h-20"
           value={message}
           onChange={(e) => setMessage(e.target.value)}
         />
         <select
+          aria-label="Push announcement session"
           className="input"
           value={sessionId}
           onChange={(e) => setSessionId(e.target.value)}
@@ -99,13 +109,12 @@ export function OrganizerClient({
         </div>
         {status && <p className="text-sm text-[var(--accent-2)]">{status}</p>}
       </section>
-
+      <HelpDesk initialRequests={initialHelp} />
+      </OrganizerSection>
+      <OrganizerSection name="gallery">
       <section className="panel space-y-3 p-4">
         <div className="flex items-center justify-between">
           <h2 className="font-semibold">Photo moderation</h2>
-          <a href="/api/export" className="btn btn-ghost text-xs">
-            Export CSV
-          </a>
         </div>
         <div className="grid grid-cols-3 gap-2">
           {photos.map((p) => (
@@ -117,7 +126,7 @@ export function OrganizerClient({
                 className={`aspect-square rounded-lg object-cover ${p.approved ? "" : "opacity-40"}`}
               />
               <button
-                className="absolute bottom-1 right-1 rounded bg-black/70 px-2 py-0.5 text-[10px]"
+                className="absolute bottom-1 right-1 rounded bg-black/70 px-2 py-1 text-xs text-white"
                 onClick={() => moderate(p.id, !p.approved)}
               >
                 {p.approved ? "Hide" : "Show"}
@@ -126,8 +135,7 @@ export function OrganizerClient({
           ))}
         </div>
       </section>
-
-      <HelpDesk initialRequests={initialHelp} />
-    </div>
+      </OrganizerSection>
+    </>
   );
 }

@@ -17,8 +17,8 @@ export default async function GalleryPage() {
   return (
     <main className="fade-up space-y-5">
       <header>
-        <p className="text-xs uppercase tracking-[0.25em] text-[var(--accent-2)]">Crowd</p>
-        <h1 className="display text-4xl font-bold">Event gallery</h1>
+        <p className="text-xs font-medium text-[var(--accent-2)]">Crowd</p>
+        <h1 className="display text-3xl font-bold">Event gallery</h1>
         <p className="mt-2 text-[var(--muted)]">
           Snap a moment — it appears on everyone’s wall in realtime.
         </p>

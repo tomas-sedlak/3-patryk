@@ -22,7 +22,7 @@ export default async function LivePage({ params }: Props) {
     <main className="fade-up space-y-4">
       <header className="flex items-end justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-[0.25em] text-[var(--accent-2)]">Live slides</p>
+          <p className="text-xs font-medium text-[var(--accent-2)]">Live slides</p>
           <h1 className="display text-3xl font-bold">{session.title}</h1>
           <p className="text-sm text-[var(--muted)]">{session.venue.name}</p>
         </div>

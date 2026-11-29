@@ -139,7 +139,7 @@ export function SpeakerConsole({
       </div>
 
       <div className="panel overflow-hidden">
-        <div className="aspect-video bg-black">
+        <div className="aspect-video bg-[var(--bg-elevated)]">
           {slides[index] ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={slides[index]} alt="" className="h-full w-full object-contain" />

@@ -10,8 +10,8 @@ export default async function LandmarkPage({ params }: Props) {
 
   return (
     <main className="fade-up space-y-5 pt-8">
-      <p className="text-xs uppercase tracking-[0.25em] text-[var(--accent-2)]">Wayfinding</p>
-      <h1 className="display text-4xl font-bold">{landmark?.title || "Landmark"}</h1>
+      <p className="text-xs font-medium text-[var(--accent-2)]">Wayfinding</p>
+      <h1 className="display text-3xl font-bold">{landmark?.title || "Landmark"}</h1>
       <p className="text-lg text-[var(--muted)]">
         {landmark?.hint || "Follow the signs to your next room."}
       </p>

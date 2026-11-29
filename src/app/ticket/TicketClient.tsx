@@ -27,13 +27,13 @@ export function TicketClient({
   return (
     <div className="space-y-4">
       <div className="wallet-pass fade-up">
-        <div className="flex items-center justify-between border-b border-[rgba(184,242,74,0.15)] px-5 py-4">
+        <div className="flex items-center justify-between border-b border-[var(--line)] px-5 py-4">
           <div>
-            <p className="text-xs uppercase tracking-[0.2em] text-[var(--accent)]">Daypath</p>
+            <p className="text-xs font-medium text-[var(--accent)]">Daypath</p>
             <p className="display text-xl font-bold">{eventName}</p>
           </div>
           {isInternational && (
-            <span className="chip active text-[10px] uppercase tracking-wider">International</span>
+            <span className="chip active text-[10px] font-medium">International</span>
           )}
         </div>
         <div className="px-5 py-4">

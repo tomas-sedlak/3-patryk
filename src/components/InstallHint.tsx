@@ -1,25 +1,31 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+
+function subscribeToDisplayMode(onChange: () => void) {
+  const displayMode = window.matchMedia("(display-mode: standalone)");
+  displayMode.addEventListener("change", onChange);
+  return () => displayMode.removeEventListener("change", onChange);
+}
+
+function needsInstallHint() {
+  const standalone = window.matchMedia("(display-mode: standalone)").matches ||
+    (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) && !standalone;
+}
+
+const serverHint = () => false;
 
 export function InstallHint() {
-  const [show, setShow] = useState(false);
+  const eligible = useSyncExternalStore(subscribeToDisplayMode, needsInstallHint, serverHint);
+  const [dismissed, setDismissed] = useState(false);
 
-  useEffect(() => {
-    const standalone =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      // @ts-expect-error iOS
-      window.navigator.standalone === true;
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-    if (isIOS && !standalone) setShow(true);
-  }, []);
-
-  if (!show) return null;
+  if (!eligible || dismissed) return null;
 
   return (
-    <div className="panel mb-4 border-[rgba(255,176,32,0.35)] p-4 text-sm text-[var(--warn)]">
+    <div className="panel mb-4 border-[var(--line)] p-4 text-sm text-[var(--warn)]">
       On iPhone, tap Share → <strong>Add to Home Screen</strong> to enable Web Push alerts.
-      <button className="ml-3 underline" onClick={() => setShow(false)}>
+      <button className="ml-3 underline" onClick={() => setDismissed(true)}>
         Dismiss
       </button>
     </div>
