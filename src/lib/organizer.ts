@@ -75,3 +75,42 @@ export function attendeeCsv(attendees: OrganizerAttendee[]) {
   ];
   return "\ufeff" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
 }
+
+// Validate creation of a new session (id is ignored/auto-generated)
+export function validateSessionCreate(input: unknown):
+  | { value: Omit<SessionEdit, "id">; error?: never }
+  | { error: string; value?: never } {
+  // Reject non‑object, null, or array inputs early
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    return { error: "A session definition is required." };
+  }
+  // Ensure an id field is present but will be ignored by the edit validator
+  const body = { ...(input as Record<string, unknown>), id: "new-session" };
+  const result = validateSessionEdit(body);
+  if (result.error !== undefined) {
+    return { error: result.error };
+  }
+  const { title, start, end, venueId } = result.value;
+  return { value: { title, start, end, venueId } };
+}
+
+// Generate CSV for a list of sessions
+export function programmeCsv(sessions: OrganizerSession[]) {
+  const header = ["Session", "Start", "End", "Room", "Agenda picks", "Session check-ins"];
+  const sorted = [...sessions].sort((a, b) => {
+    let cmp = a.start.localeCompare(b.start);
+    if (cmp !== 0) return cmp;
+    cmp = a.title.localeCompare(b.title);
+    if (cmp !== 0) return cmp;
+    return a.id.localeCompare(b.id);
+  });
+  const rows = [header, ...sorted.map((s) => [
+    s.title,
+    s.start,
+    s.end,
+    s.venueName,
+    String(s.picks),
+    String(s.checkIns),
+  ])];
+  return "\ufeff" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
+}

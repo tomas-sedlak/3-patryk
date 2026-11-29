@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef, useState, useTransition, type FormEvent } from "react";
+import SessionCreator from "./SessionCreator";
 import { useRouter } from "next/navigation";
-import { attendeeCsv, type OrganizerAttendee, type OrganizerSession } from "@/lib/organizer";
+import { attendeeCsv, programmeCsv, type OrganizerAttendee, type OrganizerSession } from "@/lib/organizer";
 
 type Venue = { id: string; name: string };
 
@@ -99,7 +100,20 @@ export function OrganizerOperations({ attendees, sessions, venues }: {
   const [arrival, setArrival] = useState("all");
   const [internationalOnly, setInternationalOnly] = useState(false);
   const [savedSessions, setSavedSessions] = useState<Record<string, { sourceKey: string; session: OrganizerSession }>>({});
+  const [createdSessions, setCreatedSessions] = useState<OrganizerSession[]>([]);
   const [notice, setNotice] = useState("");
+  // Merge existing sessions with newly created ones, then apply saved overrides and sort
+  const mergedSources = [...sessions, ...createdSessions.filter(cs => !sessions.some(s => s.id === cs.id))];
+  const displaySessions = mergedSources.map(source => {
+    const entry = savedSessions[source.id];
+    const saved = entry?.sourceKey === sessionKey(source) ? entry.session : undefined;
+    // Override only specific fields, preserve other counters
+    return saved ? { ...source, title: saved.title, start: saved.start, end: saved.end, venueId: saved.venueId, venueName: saved.venueName } : source;
+  }).sort((a, b) => {
+    if (a.start !== b.start) return a.start.localeCompare(b.start);
+    if (a.title !== b.title) return a.title.localeCompare(b.title);
+    return a.id.localeCompare(b.id);
+  });
   // Track pending manual check-ins to guard against duplicate synchronous clicks
   const pendingGuard = useRef(new Set<string>());
   const [pendingIds, setPendingIds] = useState<Set<string>>(new Set());
@@ -135,11 +149,32 @@ export function OrganizerOperations({ attendees, sessions, venues }: {
     refresh();
   }
 
+  function onCreated(session: OrganizerSession) {
+    setCreatedSessions((prev) => {
+      // avoid duplicates
+      if (prev.some((s) => s.id === session.id)) return prev;
+      return [...prev, session];
+    });
+    setNotice(`Added ${session.title}. It is available in attendee agendas after refresh.`);
+    refresh();
+  }
+
   function downloadAttendees() {
     const url = URL.createObjectURL(new Blob([attendeeCsv(filtered)], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url;
     link.download = "daypath-attendees.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function downloadProgramme() {
+    const url = URL.createObjectURL(new Blob([programmeCsv(displaySessions)], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "daypath-programme.csv";
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -200,12 +235,16 @@ export function OrganizerOperations({ attendees, sessions, venues }: {
           </p>
         </div>
         {notice && <p role="status" className="text-sm text-[var(--accent-2)]">{notice}</p>}
-        {sessions.length === 0 && <p className="text-sm text-[var(--muted)]">No sessions yet.</p>}
-        {sessions.map((source) => {
-          const entry = savedSessions[source.id];
-          const saved = entry?.sourceKey === sessionKey(source) ? entry.session : undefined;
-          const session = saved ? { ...source, title: saved.title, start: saved.start,
-            end: saved.end, venueId: saved.venueId, venueName: saved.venueName } : source;
+        {displaySessions.length === 0 && <p className="text-sm text-[var(--muted)]">No sessions yet.</p>}
+        <div className="flex items-center gap-2 mb-2">
+          <button type="button" onClick={downloadProgramme} disabled={displaySessions.length === 0}
+            className="btn btn-ghost text-sm disabled:cursor-not-allowed disabled:opacity-50">
+            Export programme CSV
+          </button>
+        </div>
+        <SessionCreator venues={venues} onCreated={onCreated} />
+        {displaySessions.map((session) => {
+          const source = mergedSources.find((s) => s.id === session.id) || session;
           return <SessionEditor key={sessionKey(session)}
             session={session} venues={venues} onSaved={(updated) => onSaved(updated, source)} />;
         })}
