@@ -1,3 +1,15 @@
+## OpenCode / Perun
+
+- Uses project-local `.perun/opencode/opencode.exe` (OpenCode 1.19.6; install ZIP archive sha256 `d4fc63f09bd14ee2308c05d34c231a8d09c3e945fd2e86ef4ea1a41b31dd1830`); never global. See `docs/opencode-perun.md` for full details.
+- Run: `npm run ai:opencode -- --input .perun/task.md`.
+- Default model `gpt-oss-120b`; harder tasks `deepseek-v4.1-flash` or `glm-5.3-flash`.
+- Small tasks, explicit file paths (glob/grep denied); `--read-only` for reviews.
+- `PERUN_API_KEY` lives in git-ignored `.env.perun.local`, never inline.
+- App-permission restrictions, not an OS sandbox; harness connects to PERUN.
+- Limits: 12 steps / 180s; branch `simi` only.
+- Fresh per-run state isolated in `.perun/opencode-runs/<run-id>` to isolate tasks; old `opencode-state` preserved, no auto-deletion. The earlier hang was caused by unclosed stdin, not stale state; launcher unit tests cover timeout, redaction, and closed stdin.
+- `ai:agent` remains a custom filesystem-enforcing fallback. Live read/edit verified; fake secret denial verified; launcher unit tests cover timeout, redaction, and closed stdin.
+
 ## PERUN coding assistance
 
 Use `npm run ai -- --input <prompt-file> --output .perun/result.txt` to delegate small coding tasks, test ideas, or code reviews to PERUN. The CLI reads `PERUN_API_KEY` from the ignored `.env.perun.local` file or the environment. Never put the key in source, prompts, Git, browser code, or command arguments.

@@ -13,7 +13,9 @@
     "ai:agent:test": "node --test tests/perun-agent*.test.mjs",
     "db:seed": "tsx prisma/seed.ts",
     "db:reset": "prisma migrate reset --force",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "ai:opencode": "node scripts/opencode-perun.mjs",
+    "ai:opencode:test": "node --test tests/opencode-perun.test.mjs"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
