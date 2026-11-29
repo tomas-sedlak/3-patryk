@@ -1,0 +1,52 @@
+.speaker-stage-count {
+  margin-right: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.speaker-stage:fullscreen {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #000;
+  color: #f5f5f7;
+  --ink: #f5f5f7;
+  --muted: #b5b5bd;
+  --bg-elevated: #000;
+  --line: #414147;
+  --accent: #74b8ff;
+  --accent-ink: #102033;
+  --danger: #ff9c96;
+}
+
+.speaker-stage:fullscreen .speaker-stage-image {
+  flex: 1;
+  min-height: 0;
+  aspect-ratio: auto;
+  overflow: hidden;
+}
+
+.speaker-stage:fullscreen .speaker-stage-controls {
+  flex-shrink: 0;
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  background: #161617;
+}
+
+.speaker-stage:fullscreen .speaker-stage-message {
+  flex-shrink: 0;
+  margin: 0;
+  background: #161617;
+}
+
+.speaker-stage:fullscreen .btn-ghost {
+  color: #f5f5f7;
+  border-color: #414147;
+  background: #242427;
+}
+
+.speaker-stage:fullscreen::backdrop {
+  background: #000;
+}

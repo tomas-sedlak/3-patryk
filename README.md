@@ -51,6 +51,12 @@ Set independent session/ticket secrets of at least 32 characters and configure C
 - `/gallery` crowd photos · `/profile` handshake QR · `/recap`
 - `/staff/scan` · `/speaker/[sessionId]` · `/organizer`
 
+## Speaker presentations
+
+Open the speaker console, select a session and use **Upload presentation**. Choose one `.pptx` file up to 25 MB, or up to 50 PNG, JPEG or WebP images (5 MB each and 50 MB combined). PowerPoint slides are converted in the browser and uploaded as static images. Review the imported formatting before going live; animations and video are not included. A failed import keeps the current deck in place. Image files can also be used when a presentation needs exact formatting.
+
+**Fullscreen** expands the presentation stage and keeps playback controls available. In fullscreen, use Right Arrow, Page Down or Space for the next slide; Left Arrow or Page Up for the previous slide; Home/End for the first/last slide. Escape exits fullscreen without ending the broadcast. **Go live** starts attendee synchronization; fullscreen alone does not start it. **End live** ends synchronization and leaves the slides available for replay.
+
 ## Organizer operations
 
 Verify an email address authorized in `ORGANIZER_EMAILS` and open `/organizer`:

@@ -40,8 +40,8 @@ export async function POST(req: Request, { params }: Params) {
     return NextResponse.json({ error: "No slides" }, { status: 400 });
   }
 
-  if (files.length > 50 || files.some((file) => file.size > 5_000_000 || !uploadExtension(file.type))) {
-    return NextResponse.json({ error: "Upload at most 50 PNG, JPEG or WebP slides, up to 5 MB each." }, { status: 400 });
+  if (files.length > 50 || files.reduce((total, file) => total + file.size, 0) > 50_000_000 || files.some((file) => file.size > 5_000_000 || !uploadExtension(file.type))) {
+    return NextResponse.json({ error: "Upload at most 50 PNG, JPEG or WebP slides, up to 5 MB each and 50 MB total." }, { status: 400 });
   }
 
   const paths: string[] = [];
