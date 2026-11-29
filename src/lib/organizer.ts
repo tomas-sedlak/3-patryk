@@ -1,3 +1,5 @@
+import type { OrganizerTask, TaskPhase, TaskStatus } from "./tasks";
+
 export type OrganizerAttendee = {
   id: string;
   name: string;
@@ -112,5 +114,35 @@ export function programmeCsv(sessions: OrganizerSession[]) {
     String(s.picks),
     String(s.checkIns),
   ])];
+  return "\ufeff" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
+}
+
+/**
+ * Generate CSV for planning tasks.
+ * Columns: Task, Owner, Phase, Status, Due date, Overdue
+ */
+export function planningCsv(tasks: OrganizerTask[], today: string) {
+  const header = ["Task", "Owner", "Phase", "Status", "Due date", "Overdue"];
+  const phaseLabels: Record<TaskPhase, string> = {
+    before: "Before the event",
+    during: "Event day",
+    after: "After the event",
+  };
+  const statusLabels: Record<TaskStatus, string> = {
+    todo: "To do",
+    doing: "In progress",
+    done: "Done",
+  };
+  const rows = [header, ...tasks.map((t) => {
+    const overdue = t.status !== "done" && t.dueDate !== null && t.dueDate < today ? "Yes" : "No";
+    return [
+      t.title,
+      t.owner,
+      phaseLabels[t.phase],
+      statusLabels[t.status],
+      t.dueDate ?? "",
+      overdue,
+    ];
+  })];
   return "\ufeff" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
 }

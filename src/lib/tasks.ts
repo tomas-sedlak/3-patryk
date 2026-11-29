@@ -62,6 +62,64 @@ export function isTaskOverdue(task: Pick<OrganizerTask, "status" | "dueDate">, t
   return task.status !== "done" && task.dueDate !== null && task.dueDate < today;
 }
 
+export type PlanningFilters = {
+  query: string;
+  owner: string | null;
+  deadline: "all" | "overdue" | "undated";
+  phase: TaskPhase | "all";
+  status: "all" | "open" | "done";
+};
+
+/**
+ * Filter tasks for planning view.
+ * Returns a new array preserving the original order.
+ */
+export function filterPlanningTasks(
+  tasks: OrganizerTask[],
+  filters: PlanningFilters,
+  today: string,
+): OrganizerTask[] {
+  const query = filters.query.trim().toLowerCase();
+  const hasQuery = query.length > 0;
+
+  return tasks.filter((task) => {
+    // Query match: title or owner contains substring (case‑insensitive)
+    if (hasQuery) {
+      const titleMatch = task.title.toLowerCase().includes(query);
+      const ownerMatch = task.owner.toLowerCase().includes(query);
+      if (!titleMatch && !ownerMatch) return false;
+    }
+
+    // Owner filter
+    if (filters.owner !== null) {
+      if (filters.owner === "") {
+        if (task.owner !== "") return false; // unassigned only
+      } else {
+        if (task.owner !== filters.owner) return false;
+      }
+    }
+
+    // Deadline filter
+    if (filters.deadline === "overdue") {
+      if (!isTaskOverdue(task, today)) return false;
+    } else if (filters.deadline === "undated") {
+      if (task.dueDate !== null) return false;
+    }
+    // else "all" – no restriction
+
+    // Phase filter
+    if (filters.phase !== "all" && task.phase !== filters.phase) return false;
+
+    // Status filter
+    if (filters.status === "open" && task.status === "done") return false;
+    if (filters.status === "done" && task.status !== "done") return false;
+    // "all" passes
+
+    return true;
+  });
+}
+
+
 export function starterTasks(eventDate: string): (TaskInput & { templateKey: string })[] {
   const deadline = (days: number) => {
     const date = new Date(`${eventDate}T00:00:00Z`);

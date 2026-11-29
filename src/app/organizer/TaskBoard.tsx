@@ -5,7 +5,9 @@ import { orderTasks } from "@/lib/task-order";
 import {
   taskPhases, taskStatuses, summarizeReadiness, isTaskOverdue,
   type TaskInput, type OrganizerTask, type TaskPhase, type TaskStatus,
+  type PlanningFilters, filterPlanningTasks,
 } from "@/lib/tasks";
+import { planningCsv } from "@/lib/organizer";
 
 const phaseNames: Record<TaskPhase, string> = { before: "Before the event", during: "Event day", after: "After the event" };
 const statusNames: Record<TaskStatus, string> = { todo: "To do", doing: "In progress", done: "Done" };
@@ -128,14 +130,26 @@ export function TaskBoard({ initialTasks, today }: { initialTasks: OrganizerTask
   const [tasks, setTasks] = useState(initialTasks);
   const [draft, setDraft] = useState<TaskInput>({ ...emptyTask });
   const [phase, setPhase] = useState<TaskPhase | "all">("all");
-  const [status, setStatus] = useState("all");
+  const [status, setStatus] = useState<PlanningFilters["status"]>("all");
+  const [query, setQuery] = useState("");
+  const [owner, setOwner] = useState("all");
+  const [deadline, setDeadline] = useState<PlanningFilters["deadline"]>("all");
   const [busy, setBusy] = useState<"create" | "template" | "refresh" | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const summary = summarizeReadiness(tasks);
   const overdue = tasks.filter((task) => isTaskOverdue(task, today)).length;
-  const visible = orderTasks(tasks).filter((task) => (phase === "all" || task.phase === phase) &&
-    (status === "all" || (status === "open" ? task.status !== "done" : task.status === "done")));
+  const ownerOptions = Array.from(new Set([
+    ...tasks.map((t) => t.owner).filter((o) => o),
+    ...(owner.startsWith("owner:") ? [owner.slice(6)] : [])
+  ])).sort();
+  const visible = filterPlanningTasks(orderTasks(tasks), {
+    query,
+    owner: owner === "all" ? null : owner === "unassigned" ? "" : owner.slice(6),
+    deadline,
+    phase,
+    status,
+}, today);
 
   async function update(action: "create" | "template" | "refresh", event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault();
@@ -206,24 +220,76 @@ export function TaskBoard({ initialTasks, today }: { initialTasks: OrganizerTask
           </fieldset>
         </form>
       </details>
-      {tasks.length > 0 && <>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block space-y-1 text-sm"><span>Filter by phase</span>
-            <select className="input" value={phase} onChange={(event) => setPhase(event.target.value as TaskPhase | "all")}>
-              <option value="all">All phases</option>
-              {taskPhases.map((item) => <option key={item} value={item}>{phaseNames[item]}</option>)}
-            </select>
-          </label>
-          <label className="block space-y-1 text-sm"><span>Filter by progress</span>
-            <select className="input" value={status} onChange={(event) => setStatus(event.target.value)}>
-              <option value="all">All tasks</option><option value="open">Open tasks</option><option value="done">Completed tasks</option>
-            </select>
-          </label>
-        </div>
-        <p className="text-sm text-[var(--muted)]">Showing {visible.length} of {tasks.length} tasks · Deadlines use the event’s local date.</p>
-        {visible.length === 0 && <p className="text-sm text-[var(--muted)]">No tasks match these filters.</p>}
-        <ul className="space-y-3">{visible.map((task) => <TaskEditor key={taskKey(task)} task={task} today={today} onSaved={saved} />)}</ul>
-      </>}
+{tasks.length > 0 && <>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {/* Phase filter */}
+              <label className="block space-y-1 text-sm"><span>Filter by phase</span>
+                <select className="input" value={phase} onChange={(e) => setPhase(e.target.value as TaskPhase | "all")}>
+                  <option value="all">All phases</option>
+                  {taskPhases.map((item) => <option key={item} value={item}>{phaseNames[item]}</option>)}
+                </select>
+              </label>
+              {/* Status filter */}
+              <label className="block space-y-1 text-sm"><span>Filter by progress</span>
+                <select className="input" value={status} onChange={(e) => setStatus(e.target.value as PlanningFilters["status"]) }>
+                  <option value="all">All tasks</option>
+                  <option value="open">Open tasks</option>
+                  <option value="done">Completed tasks</option>
+                </select>
+              </label>
+              {/* Owner filter */}
+              <label className="block space-y-1 text-sm"><span>Task owner</span>
+                <select className="input" value={owner} onChange={(e) => setOwner(e.target.value)}>
+                  <option value="all">All owners</option>
+                  <option value="unassigned">Unassigned</option>
+                  {ownerOptions.map((name) => (
+                    <option key={name} value={`owner:${name}`}>Owner: {name}</option>
+                  ))}
+                </select>
+              </label>
+              {/* Deadline filter */}
+              <label className="block space-y-1 text-sm"><span>Deadline filter</span>
+                <select className="input" value={deadline} onChange={(e) => setDeadline(e.target.value as PlanningFilters["deadline"]) }>
+                  <option value="all">All deadlines</option>
+                  <option value="overdue">Overdue</option>
+                  <option value="undated">No deadline</option>
+                </select>
+              </label>
+            </div>
+            {/* Search and actions */}
+            <div className="space-y-2 mt-2">
+              <label className="block text-sm"><span>Search tasks</span>
+                <input type="search" className="input w-full" placeholder="Title or owner" value={query}
+                  onChange={(e) => setQuery(e.target.value)} />
+              </label>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className="btn btn-ghost text-sm" onClick={() => {
+                  setQuery("");
+                  setOwner("all");
+                  setDeadline("all");
+                  setPhase("all");
+                  setStatus("all");
+                }}>Clear filters</button>
+                <button type="button" className="btn btn-ghost text-sm"
+                  disabled={visible.length === 0}
+                  onClick={() => {
+                    const csv = planningCsv(visible, today);
+                    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = `${today}-checklist.csv`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
+                  }}>Export filtered checklist</button>
+              </div>
+            </div>
+          <p role="status" className="text-sm text-[var(--muted)]">Showing {visible.length} of {tasks.length} tasks · Deadlines use the event’s local date.</p>
+          {visible.length === 0 && <p className="text-sm text-[var(--muted)]">No tasks match these filters.</p>}
+          <ul className="space-y-3">{visible.map((task) => <TaskEditor key={taskKey(task)} task={task} today={today} onSaved={saved} />)}</ul>
+        </>}
     </section>
   );
 }
