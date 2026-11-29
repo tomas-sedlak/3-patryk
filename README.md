@@ -1,51 +1,48 @@
 # Daypath — Beyond the Agenda
 
+Live app: [events.sobek.sk](https://events.sobek.sk). Register or request an email sign-in link; organizer access is granted only after verification against the deployment allowlist.
+
 PWA for **TECH FORWARD** (12 May 2027): Wallet-style QR entrance, Web Push, personal agenda, **live slides on every device**, and a crowd **photo gallery**. No app download.
 
 ## Stack
 
-- Next.js App Router (UI + API)
-- Prisma + SQLite
+- React / App Router UI and APIs, deployed to Cloudflare Workers with vinext
+- Prisma with Cloudflare D1; SQLite for local Node development
+- Cloudflare R2 for uploaded photos and slides
 - Web Push (VAPID) + Service Worker
-- Server-Sent Events for live decks & gallery
+- Database-backed live deck and gallery updates
 
-## Quick start
+## Deployment
+
+See [Cloudflare deployment](docs/cloudflare-deployment.md) for the D1 schema, event-only bootstrap, R2 bindings, verified email sign-in, secrets and the `events.sobek.sk` custom domain.
+
+```bash
+npm install
+npm run db:cloudflare:prepare
+npm run build:vinext
+```
+
+The SQL preparation command only writes reviewable files; it does not connect to a database. Deploy after configuring the resources and secrets described in the deployment guide.
+
+## Local development
 
 ```bash
 npm install
 cp .env.example .env
-npx prisma migrate dev
-npm run db:seed
+npx prisma migrate deploy
+npx prisma db execute --file d1/seed-event.sql --schema prisma/schema.prisma
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
 
-### Demo jump-in accounts
-
-| Role | Email |
-|------|-------|
-| Attendee | `attendee@daypath.dev` |
-| International guest | `guest@daypath.dev` |
-| Staff | `staff@daypath.dev` |
-| Speaker | `speaker@daypath.dev` |
-| Organizer | `organizer@daypath.dev` |
+Set independent session/ticket secrets of at least 32 characters and configure Cloudflare Email Sending before signing in. For local development, set `APP_URL=http://localhost:3000` so links return to the local server. Register or sign in with your email, open the delivered link, and select **Continue**. The link expires after 15 minutes and works once. Configure organizer addresses privately in `ORGANIZER_EMAILS`; no public form can select a privileged role.
 
 ## Reuse for another event
 
 1. Edit [`data/event.json`](data/event.json) (venues, sessions, push copy).
-2. Run `npm run db:seed`.
-3. Ship the same app.
-
-## Demo script (~3 min)
-
-1. Register as international guest → **Ticket** QR / Wallet card
-2. **Agenda** → pick Breakout 1
-3. Staff → **Scan** entrance QR → checked in
-4. Organizer → send Web Push / set demo clock
-5. Speaker → **Go live** → attendee `/live/main` follows slides
-6. Gallery → capture photo → appears live
-7. **Recap** + mention `event.json` swap for 2028
+2. Run `npm run db:cloudflare:prepare` and review the resulting event-only bootstrap.
+3. Apply it to a new event database following the deployment guide. For an existing event, use the organizer settings and programme tools to preserve live data.
 
 ## Key routes
 
@@ -56,9 +53,9 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Organizer operations
 
-Sign in with `organizer@daypath.dev` and open `/organizer`:
+Verify an email address authorized in `ORGANIZER_EMAILS` and open `/organizer`:
 
-The workspace uses a desktop sidebar and a mobile **Workspace section** picker. **Overview** shows event statistics and shortcuts; **Planning** contains the checklist; **Programme** contains rooms and sessions; **Attendees** manages arrivals; **Communications** contains notices, push announcements, and the help desk; **Feedback** shows reviews; **Gallery** handles moderation; **Settings** contains event details, the full CSV export, and the demo clock. Sections have shareable URLs such as `/organizer?section=planning`. Switching sections keeps unsaved forms and filters in place, and browser Back/Forward returns to earlier sections. The **Run sheet** link remains available in the workspace header.
+The workspace uses a desktop sidebar and a mobile **Workspace section** picker. **Overview** shows event statistics and shortcuts; **Planning** contains the checklist; **Programme** contains rooms and sessions; **Attendees** manages arrivals; **Communications** contains notices, push announcements, and the help desk; **Feedback** shows reviews; **Gallery** handles moderation; **Settings** contains event details and the full CSV export. Sections have shareable URLs such as `/organizer?section=planning`. Switching sections keeps unsaved forms and filters in place, and browser Back/Forward returns to earlier sections. The **Run sheet** link remains available in the workspace header. Now/Next uses the actual date and time in the configured event timezone.
 
 Every screen has a **System / Light / Dark** appearance selector. System follows the device appearance; a manual selection is remembered in this browser. The interface uses the platform's system font and adjusts its surfaces and controls for both themes. Printed run sheets use dark text on white regardless of appearance.
 
@@ -81,7 +78,7 @@ node --experimental-strip-types --test tests/organizer.test.mjs
 node --experimental-strip-types --test tests/tasks.test.mjs tests/task-order.test.mjs
 ```
 
-After pulling the planning-board feature, apply the additive migration with `npx prisma migrate deploy` and regenerate the client with `npx prisma generate`. No reset or reseed is needed; existing event data is preserved. A full demo reset also clears event tasks.
+For existing local Node databases, apply additive migrations with `npx prisma migrate deploy` and regenerate the client with `npx prisma generate`. Cloudflare D1 uses the separate numbered SQL migrations in `d1/migrations`; see the deployment guide. No reset is needed.
 
 ## PERUN coding workflow
 
@@ -121,20 +118,18 @@ npm run ai:agent:test
 
 Existing files in permitted folders can be overwritten. Give the worker a small, explicit task and review its diff before running generated code. It reports changed files and stops at a bounded turn/tool/context limit. Its final API turn requests a summary without further tool access. Use `--max-turns` (1–12), `--max-tokens` (256–4096), or `--model` to override the defaults. Broader actions remain with the supervising agent and the normal approval system; the worker cannot approve itself.
 
-## Demo verification
+## Developer verification
 
-The scenario assumes an **already running** disposable, seeded TECH FORWARD server on `http://localhost:3100` that uses `DATABASE_URL=file:../.perun/demo-ready.db`. The HTTP smoke check mutates whatever localhost server it targets, so be sure the instance is disposable; it does **not** enforce a DB path. The branding check temporarily changes and restores the event name/date in the fixed fixture DB.
-
-The `db:seed` command resets the selected database and must never be run against real event data. No camera or push‑delivery verification is claimed.
+Unit tests run without a deployed account or database. Bootstrap tests use in-memory SQLite to validate the D1 schema, safe retries and SQL quoting.
 
 ```bash
 node --experimental-strip-types --test tests/*.test.mjs
-node tests/demo-flow.check.mjs http://localhost:3100
-node tests/event-branding.check.mjs
 ```
+
+Legacy `*.check.mjs` HTTP scenarios were written for disposable fixtures and some still assume the removed quick-login endpoint or simulated clock. They must be updated for verified-email authentication before use; they are not production smoke tests. `prisma/seed.ts`, `npm run db:seed` and `db:reset` are destructive developer-fixture tools and must never target real event data. The branding check also temporarily changes event settings in its fixed disposable fixture. No camera or push-delivery verification is implied by unit tests.
 
 ## Platform notes
 
 - iOS Web Push requires **Add to Home Screen**.
-- Google Wallet API is optional; the entrance QR is a real signed token either way.
-- HTTPS (e.g. Vercel) is required for camera + push in real venues.
+- The entrance QR is signed and can be saved as an image; no unconfigured wallet integration is presented.
+- HTTPS is required for camera + push in real venues.

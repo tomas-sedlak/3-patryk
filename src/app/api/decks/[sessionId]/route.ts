@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { writeFile, mkdir } from "fs/promises";
-import { join } from "path";
+import { storeImage, uploadExtension } from "@/lib/storage";
 
 type Params = { params: Promise<{ sessionId: string }> };
 
@@ -41,17 +40,14 @@ export async function POST(req: Request, { params }: Params) {
     return NextResponse.json({ error: "No slides" }, { status: 400 });
   }
 
-  const dir = join(process.cwd(), "public", "uploads", "slides", sessionId);
-  await mkdir(dir, { recursive: true });
+  if (files.length > 50 || files.some((file) => file.size > 5_000_000 || !uploadExtension(file.type))) {
+    return NextResponse.json({ error: "Upload at most 50 PNG, JPEG or WebP slides, up to 5 MB each." }, { status: 400 });
+  }
 
   const paths: string[] = [];
   for (let i = 0; i < files.length; i++) {
     const file = files[i];
-    const ext = file.name.split(".").pop() || "png";
-    const name = `${Date.now()}-${i}.${ext}`;
-    const buf = Buffer.from(await file.arrayBuffer());
-    await writeFile(join(dir, name), buf);
-    paths.push(`/uploads/slides/${sessionId}/${name}`);
+    paths.push(await storeImage(file, "slides"));
   }
 
   const deck = await prisma.deck.upsert({

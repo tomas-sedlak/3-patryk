@@ -25,7 +25,7 @@ export default async function HomePage() {
         </p>
         <h1 className="display mt-1 text-3xl font-bold">Hello, {user.name.split(" ")[0]}</h1>
         <p className="mt-1 text-[var(--muted)]">
-          Demo clock <span className="text-[var(--accent)]">{now}</span>
+          Local event time <span className="text-[var(--accent)]">{now}</span> · {event.timezone}
           {user.isInternational ? " · International guest" : ""}
         </p>
       </header>

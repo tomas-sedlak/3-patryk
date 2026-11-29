@@ -6,7 +6,7 @@ export const organizerSections = [
   { id: "communications", label: "Communications", description: "Share updates and respond to requests." },
   { id: "feedback", label: "Feedback", description: "Understand how your sessions are going." },
   { id: "gallery", label: "Gallery", description: "Review the photos shared by participants." },
-  { id: "settings", label: "Settings", description: "Event details, exports and demo controls." },
+  { id: "settings", label: "Settings", description: "Event details and data exports." },
 ] as const;
 
 export type OrganizerSectionId = typeof organizerSections[number]["id"];

@@ -8,16 +8,13 @@ export function OrganizerClient({
   sessions,
   photos: initialPhotos,
   help: initialHelp,
-  initialTime,
 }: {
   sessions: { id: string; title: string }[];
   photos: { id: string; url: string; approved: boolean }[];
   help: { id: string; message: string; resolved: boolean; createdAt: string }[];
-  initialTime: string;
 }) {
   const [photos, setPhotos] = useState(initialPhotos);
-  const [time, setTime] = useState(initialTime);
-  const [message, setMessage] = useState("Room change: Breakout 1 moves to Congress Hall");
+  const [message, setMessage] = useState("");
   const [status, setStatus] = useState("");
   const [sessionId, setSessionId] = useState(sessions[0]?.id || "main");
 
@@ -34,16 +31,6 @@ export function OrganizerClient({
     });
     const data = await res.json();
     setStatus(res.ok ? `Push sent (${data.sent ?? 0})` : data.error || "Failed");
-  }
-
-  async function setDemoTime(frozenAt: string) {
-    const res = await fetch("/api/demo-time", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ frozenAt }),
-    });
-    const data = await res.json();
-    if (res.ok) setTime(data.now);
   }
 
   async function moderate(id: string, approved: boolean) {
@@ -63,23 +50,13 @@ export function OrganizerClient({
         <p className="text-sm text-[var(--muted)]">Download the event report as a CSV file.</p>
         <a href="/api/export" className="btn btn-ghost text-sm">Export CSV</a>
       </section>
-      <section className="panel space-y-3 p-4">
-        <h2 className="font-semibold">Demo clock</h2>
-        <p className="text-sm text-[var(--muted)]">Current: {time}</p>
-        <div className="flex flex-wrap gap-2">
-          {["09:30", "10:55", "11:00", "11:55", "12:05"].map((t) => (
-            <button key={t} className="btn btn-ghost text-xs" onClick={() => setDemoTime(t)}>
-              {t}
-            </button>
-          ))}
-        </div>
-      </section>
       </OrganizerSection>
       <OrganizerSection name="communications">
       <section className="panel space-y-3 p-4">
         <h2 className="font-semibold">Web Push</h2>
         <textarea
           aria-label="Push announcement message"
+          placeholder="Write an announcement for attendees"
           className="input min-h-20"
           value={message}
           onChange={(e) => setMessage(e.target.value)}

@@ -1,6 +1,6 @@
 import { prisma } from "./db";
 import type { EventConfig } from "./types";
-import { getDemoTimeOfDay, isBetween, timeToMinutes } from "./demo-clock";
+import { getEventTime, selectNowNext } from "./event-clock";
 import { selectPersonalSessions } from "./agenda-selection";
 
 export async function getEvent() {
@@ -32,8 +32,8 @@ export async function getPersonalAgenda(userId: string) {
 }
 
 export async function getNowNext(userId: string) {
-  const now = await getDemoTimeOfDay();
-  const { sessions } = await getPersonalAgenda(userId);
+  const { event, sessions } = await getPersonalAgenda(userId);
+  const clock = getEventTime(event.timezone);
 
   // If parallel picks missing, exclude parallel sessions from now/next except showing need-to-pick
   const picks = await prisma.agendaPick.findMany({ where: { userId } });
@@ -46,17 +46,14 @@ export async function getNowNext(userId: string) {
     return s.id === chosen;
   });
 
-  const current = resolved.find((s) => isBetween(now, s.start, s.end)) ?? null;
-  const upcoming = resolved
-    .filter((s) => timeToMinutes(s.start) > timeToMinutes(now))
-    .sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
+  const { current, next } = selectNowNext(resolved, event.date, clock);
 
   const needsBreakoutPick = eventHasUnpickedParallel(resolved, pickByGroup, sessions);
 
   return {
-    now,
+    now: clock.time,
     current,
-    next: upcoming[0] ?? null,
+    next,
     needsBreakoutPick,
   };
 }

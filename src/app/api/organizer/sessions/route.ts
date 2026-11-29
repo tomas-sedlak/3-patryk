@@ -4,6 +4,7 @@ import { getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { randomUUID } from "node:crypto";
 import { roomClashes, validateSessionEdit, validateSessionCreate } from "@/lib/organizer";
+import { hasDatabaseConstraint } from "@/lib/database-constraints";
 
 export async function PATCH(req: Request) {
   const user = await getSessionUser();
@@ -24,15 +25,15 @@ export async function PATCH(req: Request) {
   const edit = parsed.value;
 
   try {
-    // Check availability and write together: concurrent changes cannot double-book a room.
-    const result = await prisma.$transaction(async (tx) => {
-      const current = await tx.session.findUnique({ where: { id: edit.id } });
+    // Friendly preflight checks; the database trigger also guards concurrent saves.
+    const result = await (async () => {
+      const current = await prisma.session.findUnique({ where: { id: edit.id } });
       if (!current) return { status: 404, error: "Session not found." };
-      const venue = await tx.venue.findUnique({ where: { id: edit.venueId } });
+      const venue = await prisma.venue.findUnique({ where: { id: edit.venueId } });
       if (!venue || venue.eventId !== current.eventId) {
         return { status: 400, error: "Choose a room belonging to this event." };
       }
-      const sessions = await tx.session.findMany({ where: { eventId: current.eventId } });
+      const sessions = await prisma.session.findMany({ where: { eventId: current.eventId } });
       const conflicts = roomClashes(edit, sessions);
       if (conflicts.length) {
         return {
@@ -40,7 +41,7 @@ export async function PATCH(req: Request) {
           error: `${venue.name} is already booked for ${conflicts.map((s) => `${s.title} (${s.start}–${s.end})`).join(", ")}. Choose another room or time.`,
         };
       }
-      const updated = await tx.session.update({
+      const updated = await prisma.session.update({
         where: { id: edit.id },
         data: { title: edit.title, start: edit.start, end: edit.end, venueId: edit.venueId },
         include: { venue: true, _count: { select: { picks: true, checkIns: true } } },
@@ -53,11 +54,14 @@ export async function PATCH(req: Request) {
           picks: updated._count.picks, checkIns: updated._count.checkIns,
         },
       };
-    });
+    })();
     if (result.error) return NextResponse.json({ error: result.error }, { status: result.status });
     for (const path of ["/organizer", "/agenda", "/home", "/map", "/recap"]) revalidatePath(path);
     return NextResponse.json({ session: result.session });
   } catch (error) {
+    if (hasDatabaseConstraint(error, "daypath_session_overlap")) {
+      return NextResponse.json({ error: "This room was booked while saving. Refresh and choose another room or time." }, { status: 409 });
+    }
     console.error("Session update failed", error);
     return NextResponse.json({ error: "Could not save the session. Please retry." }, { status: 500 });
   }
@@ -82,14 +86,14 @@ export async function POST(req: Request) {
   const edit = { ...parsed.value, id: randomUUID() };
 
   try {
-    const result = await prisma.$transaction(async (tx) => {
-      const event = await tx.event.findFirst();
+    const result = await (async () => {
+      const event = await prisma.event.findFirst();
       if (!event) return { status: 404, error: "Event not found." };
-      const venue = await tx.venue.findUnique({ where: { id: edit.venueId } });
+      const venue = await prisma.venue.findUnique({ where: { id: edit.venueId } });
       if (!venue || venue.eventId !== event.id) {
         return { status: 400, error: "Choose a room belonging to this event." };
       }
-      const sessions = await tx.session.findMany({ where: { eventId: event.id } });
+      const sessions = await prisma.session.findMany({ where: { eventId: event.id } });
       const conflicts = roomClashes(edit, sessions);
       if (conflicts.length) {
         return {
@@ -99,7 +103,7 @@ export async function POST(req: Request) {
             .join(", ")}. Choose another room or time.`,
         };
       }
-      const created = await tx.session.create({
+      const created = await prisma.session.create({
         data: {
           id: edit.id,
           title: edit.title,
@@ -123,11 +127,14 @@ export async function POST(req: Request) {
           checkIns: created._count.checkIns,
         },
       };
-    });
+    })();
     if (result.error) return NextResponse.json({ error: result.error }, { status: result.status });
     for (const path of ["/organizer", "/agenda", "/home", "/map", "/recap"]) revalidatePath(path);
     return NextResponse.json({ session: result.session }, { status: result.status });
-  } catch {
+  } catch (error) {
+    if (hasDatabaseConstraint(error, "daypath_session_overlap")) {
+      return NextResponse.json({ error: "This room was booked while saving. Refresh and choose another room or time." }, { status: 409 });
+    }
     console.error("Session creation failed");
     return NextResponse.json({ error: "Could not save the session. Please retry." }, { status: 500 });
   }

@@ -4,6 +4,7 @@ import { getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { randomUUID } from "node:crypto";
 import { validateVenueInput, duplicateVenueName } from "@/lib/venue-management";
+import { hasDatabaseConstraint } from "@/lib/database-constraints";
 
 /**
  * Shared logic for POST (create) and PATCH (update) requests.
@@ -48,19 +49,20 @@ async function save(req: Request, updating = false) {
   }
 
   try {
-    const result = await prisma.$transaction(async (tx) => {
-      const event = await tx.event.findFirst();
+    // Friendly preflight checks; the database trigger also guards concurrent saves.
+    const result = await (async () => {
+      const event = await prisma.event.findFirst();
       if (!event) return { status: 404, error: "Event not found." };
 
       // Load all venues for duplicate‑name checking (event‑scoped)
-      const existingVenues = await tx.venue.findMany({
+      const existingVenues = await prisma.venue.findMany({
         where: { eventId: event.id },
         select: { id: true, name: true },
       });
 
       if (updating) {
         // Ensure the venue belongs to the current event.
-        const current = await tx.venue.findFirst({
+        const current = await prisma.venue.findFirst({
           where: { id, eventId: event.id },
         });
         if (!current) return { status: 404, error: "Venue not found or not owned by this event." };
@@ -70,7 +72,7 @@ async function save(req: Request, updating = false) {
           return { status: 409, error: "A room with this name already exists." };
         }
 
-        const updated = await tx.venue.update({
+        const updated = await prisma.venue.update({
           where: { id },
           data: {
             name: value.name,
@@ -85,7 +87,7 @@ async function save(req: Request, updating = false) {
         if (duplicateVenueName(value.name, existingVenues)) {
           return { status: 409, error: "A room with this name already exists." };
         }
-        const created = await tx.venue.create({
+        const created = await prisma.venue.create({
           data: {
             id: randomUUID(),
             eventId: event.id,
@@ -97,7 +99,7 @@ async function save(req: Request, updating = false) {
         });
         return { status: 201, venue: created };
       }
-    });
+    })();
 
     if ("error" in result) {
       return NextResponse.json({ error: result.error }, { status: result.status });
@@ -110,6 +112,9 @@ async function save(req: Request, updating = false) {
     const responseStatus = result.status;
     return NextResponse.json({ venue: result.venue }, { status: responseStatus });
   } catch (e) {
+    if (hasDatabaseConstraint(e, "daypath_venue_name_conflict")) {
+      return NextResponse.json({ error: "A room with this name already exists." }, { status: 409 });
+    }
     console.error("room save failed:", e);
     return NextResponse.json({ error: "Could not save the venue. Please retry." }, { status: 500 });
   }

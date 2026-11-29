@@ -21,7 +21,6 @@ export default async function TicketPage() {
       </header>
       <TicketClient
         qr={qr}
-        token={token}
         checkedInAt={ticket.checkedInAt?.toISOString() ?? null}
         eventName={event.name}
         eventDate={event.date}

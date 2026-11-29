@@ -30,7 +30,7 @@ async function save(req: Request, updating: boolean) {
     if (!updating && input && typeof input === "object" && "template" in input && input.template === true) {
       const templates = starterTasks(event.date);
       // Template keys make retries safe without resetting existing owners or progress.
-      await prisma.$transaction(templates.map((task) => prisma.eventTask.upsert({
+      await Promise.all(templates.map((task) => prisma.eventTask.upsert({
         where: { eventId_templateKey: { eventId: event.id, templateKey: task.templateKey } },
         create: { ...task, eventId: event.id }, update: {},
       })));

@@ -1,5 +1,6 @@
 import * as webpush from "web-push";
 import { prisma } from "./db";
+import { sendPushRequest } from "./push-transport";
 
 let configured = false;
 
@@ -32,19 +33,20 @@ export async function sendPushToUser(
   let sent = 0;
   for (const sub of subs) {
     try {
-      await webpush.sendNotification(
+      const details = webpush.generateRequestDetails(
         {
           endpoint: sub.endpoint,
           keys: { p256dh: sub.p256dh, auth: sub.auth },
         },
         JSON.stringify(payload),
       );
-      sent++;
-    } catch (err: unknown) {
-      const status = (err as { statusCode?: number })?.statusCode;
-      if (status === 404 || status === 410) {
+      const result = await sendPushRequest(details);
+      if (result.sent) sent++;
+      if (result.expired) {
         await prisma.pushSubscription.delete({ where: { id: sub.id } }).catch(() => {});
       }
+    } catch {
+      // Invalid subscription/encryption data affects this recipient only.
     }
   }
   return { sent, skipped: false };

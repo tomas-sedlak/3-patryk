@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { getDemoTimeOfDay } from "@/lib/demo-clock";
+import { getEventTime } from "@/lib/event-clock";
 import { noticeFromConfig } from "@/lib/event-notice";
 import { OrganizerClient } from "./OrganizerClient";
 import { FeedbackReport } from "./FeedbackReport";
@@ -19,8 +19,7 @@ export default async function OrganizerPage() {
   if (!user) redirect("/");
   if (user.role !== "organizer") redirect("/home");
 
-  const [now, tickets, photos, help, feedback, sessions, attendees, venues, event] = await Promise.all([
-    getDemoTimeOfDay(),
+  const [tickets, photos, help, feedback, sessions, attendees, venues, event] = await Promise.all([
     prisma.ticket.findMany({ include: { user: true } }),
     prisma.photo.findMany({ orderBy: { createdAt: "desc" }, take: 30 }),
     prisma.helpRequest.findMany({ orderBy: [{ resolved: "asc" }, { createdAt: "desc" }], take: 50 }),
@@ -64,8 +63,8 @@ export default async function OrganizerPage() {
           <strong>{avg ? avg.toFixed(1) : "—"}</strong>
         </div>
         <div className="panel organizer-stat">
-          <p>Demo clock</p>
-          <strong>{now}</strong>
+          <p>Event time{event ? ` · ${event.timezone}` : ""}</p>
+          <strong>{event ? getEventTime(event.timezone).time : "—"}</strong>
         </div>
       </div>
       <div className="organizer-shortcuts">
@@ -135,7 +134,6 @@ export default async function OrganizerPage() {
           resolved: h.resolved,
           createdAt: h.createdAt.toISOString(),
         }))}
-        initialTime={now}
       />
     </OrganizerWorkspace>
     </Suspense>

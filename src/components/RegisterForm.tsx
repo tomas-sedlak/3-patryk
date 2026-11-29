@@ -1,44 +1,33 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 const INTERESTS = ["AI", "Climate", "Product", "Design", "Security", "Startups"];
 
-const DEMOS = [
-  { email: "attendee@daypath.dev", label: "Attendee" },
-  { email: "guest@daypath.dev", label: "Intl guest" },
-  { email: "staff@daypath.dev", label: "Staff" },
-  { email: "speaker@daypath.dev", label: "Speaker" },
-  { email: "organizer@daypath.dev", label: "Organizer" },
-];
-
 export function RegisterForm() {
-  const router = useRouter();
+  const [mode, setMode] = useState<"register" | "signin">("register");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [isInternational, setIsInternational] = useState(false);
   const [interests, setInterests] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [sent, setSent] = useState(false);
 
-  async function enter(body: Record<string, unknown>, redirect?: string) {
+  async function enter() {
+    if (loading) return;
     setLoading(true);
     setError("");
+    setSent(false);
     try {
       const res = await fetch("/api/auth/magic", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        body: JSON.stringify(mode === "register" ? { mode, name, email, isInternational, interests } : { mode, email }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed");
-      const role = data.user.role as string;
-      if (redirect) router.push(redirect);
-      else if (role === "staff") router.push("/staff/scan");
-      else if (role === "speaker") router.push("/speaker/main");
-      else if (role === "organizer") router.push("/organizer");
-      else router.push("/home");
+      setSent(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong");
     } finally {
@@ -54,14 +43,23 @@ export function RegisterForm() {
 
   return (
     <div className="space-y-6">
+      <fieldset className="flex flex-wrap gap-3" disabled={loading}>
+        <legend className="mb-2 text-sm text-[var(--muted)]">Join the event or return to your account</legend>
+        {([['register', 'Register'], ['signin', 'Sign in']] as const).map(([value, label]) => (
+          <label key={value} className="flex items-center gap-2 text-sm">
+            <input type="radio" name="registration-mode" checked={mode === value} onChange={() => { setMode(value); setSent(false); setError(""); }} />
+            {label}
+          </label>
+        ))}
+      </fieldset>
       <form
         className="panel space-y-4 p-5"
         onSubmit={(e) => {
           e.preventDefault();
-          enter({ name, email, isInternational, interests });
+          enter();
         }}
       >
-        <div>
+        {mode === "register" && <div>
           <label htmlFor="registration-name" className="mb-1.5 block text-sm text-[var(--muted)]">Name</label>
           <input
             id="registration-name"
@@ -69,10 +67,12 @@ export function RegisterForm() {
             className="input"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Alex Rivera"
+            placeholder="Your name"
+            maxLength={120}
+            disabled={loading}
             required
           />
-        </div>
+        </div>}
         <div>
           <label htmlFor="registration-email" className="mb-1.5 block text-sm text-[var(--muted)]">Email</label>
           <input
@@ -84,14 +84,16 @@ export function RegisterForm() {
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@company.com"
             required
+            disabled={loading}
           />
         </div>
-        <label className="flex items-center gap-3 text-sm">
+        {mode === "register" && <><label className="flex items-center gap-3 text-sm">
           <input
             type="checkbox"
             checked={isInternational}
             onChange={(e) => setIsInternational(e.target.checked)}
             className="size-4 accent-[var(--accent)]"
+            disabled={loading}
           />
           I’m an international guest
         </label>
@@ -105,36 +107,21 @@ export function RegisterForm() {
                 aria-pressed={interests.includes(tag)}
                 className={`chip ${interests.includes(tag) ? "active" : ""}`}
                 onClick={() => toggleInterest(tag)}
+                disabled={loading}
               >
                 {tag}
               </button>
             ))}
           </div>
-        </div>
-        {error && <p className="text-sm text-[var(--danger)]">{error}</p>}
+        </div></>}
+        <p className="text-sm text-[var(--muted)]">We’ll email you a secure sign-in link. No password needed.</p>
+        {sent && <p role="status" className="text-sm text-[var(--success)]">Check your email for your sign-in link. It expires in 15 minutes. Wait a minute before requesting another.</p>}
+        {error && <p role="alert" className="text-sm text-[var(--danger)]">{error}</p>}
         <button className="btn btn-primary w-full" disabled={loading}>
-          {loading ? "Entering…" : "Get my Daypath"}
+          {loading ? "Sending link…" : "Email me a sign-in link"}
         </button>
       </form>
 
-      <div>
-        <p className="mb-2 text-center text-xs font-medium text-[var(--muted)]">
-          Demo jump-in
-        </p>
-        <div className="flex flex-wrap justify-center gap-2">
-          {DEMOS.map((d) => (
-            <button
-              key={d.email}
-              type="button"
-              className="btn btn-ghost text-xs"
-              disabled={loading}
-              onClick={() => enter({ demoEmail: d.email })}
-            >
-              {d.label}
-            </button>
-          ))}
-        </div>
-      </div>
     </div>
   );
 }

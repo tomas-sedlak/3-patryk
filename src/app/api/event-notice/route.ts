@@ -107,8 +107,8 @@ export async function PATCH(request: Request): Promise<NextResponse> {
     }
     const value = parsed.value;
 
-    const result = await prisma.$transaction(async (tx) => {
-      const event = await tx.event.findFirst({
+    const result = await (async () => {
+      const event = await prisma.event.findFirst({
         select: { id: true, config: true },
       });
       if (!event) {
@@ -117,7 +117,7 @@ export async function PATCH(request: Request): Promise<NextResponse> {
 
       const config = parseConfig(event.config);
       if (!config) {
-        return { status: 409 as const, notice: null as EventNotice | null };
+        return { status: 409 as const, notice: null as EventNotice | null, error: "Event configuration is invalid." };
       }
 
       const nextConfig: Record<string, unknown> = { ...config };
@@ -135,13 +135,17 @@ export async function PATCH(request: Request): Promise<NextResponse> {
         nextConfig.organizerNotice = notice;
       }
 
-      await tx.event.update({
-        where: { id: event.id },
+      // Compare-and-swap prevents another settings/notice save from being overwritten.
+      const saved = await prisma.event.updateMany({
+        where: { id: event.id, config: event.config },
         data: { config: JSON.stringify(nextConfig) },
       });
+      if (saved.count !== 1) {
+        return { status: 409 as const, notice: null as EventNotice | null, error: "Event settings changed while saving. Refresh and retry." };
+      }
 
       return { status: 200 as const, notice };
-    });
+    })();
 
     if (result.status === 404) {
       return NextResponse.json(
@@ -151,7 +155,7 @@ export async function PATCH(request: Request): Promise<NextResponse> {
     }
     if (result.status === 409) {
       return NextResponse.json(
-        { error: "Event configuration is invalid." },
+        { error: result.error },
         { status: 409, headers: NO_STORE_HEADERS },
       );
     }

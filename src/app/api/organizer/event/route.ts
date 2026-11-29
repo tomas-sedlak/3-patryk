@@ -26,9 +26,8 @@ export async function PATCH(req: Request) {
   const settings = parsed.value;
 
   try {
-    // Read-modify-write inside one transaction so concurrent edits cannot clobber the config blob.
-    const result = await prisma.$transaction(async (tx) => {
-      const current = await tx.event.findFirst({ select: { id: true, config: true } });
+    const result = await (async () => {
+      const current = await prisma.event.findFirst({ select: { id: true, config: true } });
       if (!current) return { status: 404 as const, error: "No event found." };
 
       let config: Record<string, unknown>;
@@ -43,13 +42,14 @@ export async function PATCH(req: Request) {
       }
 
       // Only the validated settings change; slug, venues, sessions, tasks and other config fields are preserved.
-      const updated = await tx.event.update({
-        where: { id: current.id },
+      // Update row fields and config atomically only if the config read is still current.
+      const saved = await prisma.event.updateMany({
+        where: { id: current.id, config: current.config },
         data: { ...settings, config: JSON.stringify({ ...config, ...settings }) },
-        select: { name: true, date: true, timezone: true, mapImage: true },
       });
-      return { status: 200 as const, event: updated };
-    });
+      if (saved.count !== 1) return { status: 409 as const, error: "Event settings changed while saving. Refresh and retry." };
+      return { status: 200 as const, event: settings };
+    })();
 
     if ("error" in result) {
       return NextResponse.json({ error: result.error }, { status: result.status });

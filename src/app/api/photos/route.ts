@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { writeFile, mkdir } from "fs/promises";
-import { join } from "path";
+import { storeImage, uploadExtension } from "@/lib/storage";
 import { publish } from "@/lib/realtime";
 
 export async function GET(req: Request) {
@@ -50,14 +49,10 @@ export async function POST(req: Request) {
   if (file.size > 3_500_000) {
     return NextResponse.json({ error: "Max ~3MB" }, { status: 400 });
   }
-
-  const dir = join(process.cwd(), "public", "uploads", "photos");
-  await mkdir(dir, { recursive: true });
-  const ext = file.type.includes("png") ? "png" : "jpg";
-  const name = `${Date.now()}-${user.id.slice(0, 6)}.${ext}`;
-  const buf = Buffer.from(await file.arrayBuffer());
-  await writeFile(join(dir, name), buf);
-  const url = `/uploads/photos/${name}`;
+  if (!uploadExtension(file.type)) {
+    return NextResponse.json({ error: "Choose a PNG, JPEG or WebP image." }, { status: 400 });
+  }
+  const url = await storeImage(file, "photos");
 
   const live = await prisma.deckState.findFirst({ where: { isLive: true } });
   const tiedSession = sessionId || live?.sessionId || null;

@@ -1,0 +1,8 @@
+# Local preview uploads and sample slide decks must never be deployed.
+/uploads/**
+/slides/**
+/file.svg
+/globe.svg
+/next.svg
+/vercel.svg
+/window.svg

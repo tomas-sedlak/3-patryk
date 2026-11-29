@@ -1,0 +1,21 @@
+-- Event-only bootstrap generated from data/event.json. No accounts, photos or slide decks.
+
+-- Safe to retry: existing event, room and session rows are preserved.
+
+INSERT INTO "Event" ("id", "slug", "name", "date", "timezone", "mapImage", "config") VALUES ('event:tech-forward-2027', 'tech-forward-2027', 'TECH FORWARD', '2027-05-12', 'Europe/Berlin', '/maps/tech-forward.svg', '{"slug":"tech-forward-2027","name":"TECH FORWARD","date":"2027-05-12","timezone":"Europe/Berlin","venues":[{"id":"bct1","name":"BCT1 Aurel","mapX":28,"mapY":35},{"id":"congress","name":"Congress Hall","mapX":62,"mapY":28},{"id":"g031","name":"G.0.31","mapX":72,"mapY":58},{"id":"canteen","name":"BCT2 Canteen Platz","mapX":40,"mapY":72}],"sessions":[{"id":"main","title":"Main program","start":"09:00","end":"11:00","venueId":"bct1","track":null,"parallelGroup":null},{"id":"b1","title":"Breakout room session 1","start":"11:00","end":"12:00","venueId":"congress","track":"breakout","parallelGroup":"am-breakout"},{"id":"b2","title":"Breakout room session 2","start":"11:00","end":"12:00","venueId":"g031","track":"breakout","parallelGroup":"am-breakout"},{"id":"lunch","title":"Lunch break","start":"12:00","end":"13:00","venueId":"canteen","track":null,"parallelGroup":null}],"mapImage":"/maps/tech-forward.svg","landmarks":[{"id":"lobby","title":"Main lobby","hint":"Congress Hall — straight ahead, then left. ~40s walk.","venueId":"congress"},{"id":"corridor-a","title":"Corridor A","hint":"G.0.31 — continue past elevators, second door on the right.","venueId":"g031"}],"pushTemplates":{"sessionSoon":"Starts in 5 min: {{title}} — {{room}}","sessionNow":"Starting now: {{title}} — {{room}}","lunch":"Lunch is open at BCT2 Canteen Platz","slidesLive":"Slides are live for {{title}} — open Daypath to follow along"},"interestTags":["AI","Climate","Product","Design","Security","Startups"]}') ON CONFLICT DO NOTHING;
+
+INSERT INTO "Venue" ("id", "eventId", "name", "mapX", "mapY") SELECT 'bct1', (SELECT "id" FROM "Event" WHERE "slug" = 'tech-forward-2027'), 'BCT1 Aurel', 28, 35 WHERE NOT EXISTS (SELECT 1 FROM "Venue" WHERE "id" = 'bct1') ON CONFLICT DO NOTHING;
+
+INSERT INTO "Venue" ("id", "eventId", "name", "mapX", "mapY") SELECT 'congress', (SELECT "id" FROM "Event" WHERE "slug" = 'tech-forward-2027'), 'Congress Hall', 62, 28 WHERE NOT EXISTS (SELECT 1 FROM "Venue" WHERE "id" = 'congress') ON CONFLICT DO NOTHING;
+
+INSERT INTO "Venue" ("id", "eventId", "name", "mapX", "mapY") SELECT 'g031', (SELECT "id" FROM "Event" WHERE "slug" = 'tech-forward-2027'), 'G.0.31', 72, 58 WHERE NOT EXISTS (SELECT 1 FROM "Venue" WHERE "id" = 'g031') ON CONFLICT DO NOTHING;
+
+INSERT INTO "Venue" ("id", "eventId", "name", "mapX", "mapY") SELECT 'canteen', (SELECT "id" FROM "Event" WHERE "slug" = 'tech-forward-2027'), 'BCT2 Canteen Platz', 40, 72 WHERE NOT EXISTS (SELECT 1 FROM "Venue" WHERE "id" = 'canteen') ON CONFLICT DO NOTHING;
+
+INSERT INTO "Session" ("id", "eventId", "title", "start", "end", "venueId", "track", "parallelGroup", "materialsUrl") SELECT 'main', (SELECT "id" FROM "Event" WHERE "slug" = 'tech-forward-2027'), 'Main program', '09:00', '11:00', 'bct1', NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM "Session" WHERE "id" = 'main') ON CONFLICT DO NOTHING;
+
+INSERT INTO "Session" ("id", "eventId", "title", "start", "end", "venueId", "track", "parallelGroup", "materialsUrl") SELECT 'b1', (SELECT "id" FROM "Event" WHERE "slug" = 'tech-forward-2027'), 'Breakout room session 1', '11:00', '12:00', 'congress', 'breakout', 'am-breakout', NULL WHERE NOT EXISTS (SELECT 1 FROM "Session" WHERE "id" = 'b1') ON CONFLICT DO NOTHING;
+
+INSERT INTO "Session" ("id", "eventId", "title", "start", "end", "venueId", "track", "parallelGroup", "materialsUrl") SELECT 'b2', (SELECT "id" FROM "Event" WHERE "slug" = 'tech-forward-2027'), 'Breakout room session 2', '11:00', '12:00', 'g031', 'breakout', 'am-breakout', NULL WHERE NOT EXISTS (SELECT 1 FROM "Session" WHERE "id" = 'b2') ON CONFLICT DO NOTHING;
+
+INSERT INTO "Session" ("id", "eventId", "title", "start", "end", "venueId", "track", "parallelGroup", "materialsUrl") SELECT 'lunch', (SELECT "id" FROM "Event" WHERE "slug" = 'tech-forward-2027'), 'Lunch break', '12:00', '13:00', 'canteen', NULL, NULL, NULL WHERE NOT EXISTS (SELECT 1 FROM "Session" WHERE "id" = 'lunch') ON CONFLICT DO NOTHING;

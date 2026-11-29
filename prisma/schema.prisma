@@ -1,5 +1,6 @@
 generator client {
   provider = "prisma-client-js"
+  engineType = "client"
 }
 
 datasource db {
@@ -179,6 +180,8 @@ model Photo {
   caption   String?
   approved  Boolean  @default(true)
   createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }
 
 model DemoClock {
@@ -194,4 +197,15 @@ model HelpRequest {
   message   String
   resolved  Boolean  @default(false)
   createdAt DateTime @default(now())
+}
+
+model EmailSignInToken {
+  tokenHash      String @id
+  email          String
+  pendingProfile String?
+  expiresAt      Float
+  createdAt      Float
+  consumedAt     Float?
+
+  @@index([email, createdAt])
 }

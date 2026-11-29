@@ -2,7 +2,6 @@
 
 export function TicketClient({
   qr,
-  token,
   checkedInAt,
   eventName,
   eventDate,
@@ -10,7 +9,6 @@ export function TicketClient({
   isInternational,
 }: {
   qr: string;
-  token: string;
   checkedInAt: string | null;
   eventName: string;
   eventDate: string;
@@ -41,7 +39,7 @@ export function TicketClient({
           <p className="text-2xl font-semibold">{userName}</p>
           <p className="mt-1 text-sm text-[var(--muted)]">{eventDate}</p>
           {checkedInAt ? (
-            <p className="mt-3 text-sm text-[var(--accent)]">Checked in · keepsake unlocked</p>
+            <p className="mt-3 text-sm text-[var(--accent)]">Checked in</p>
           ) : (
             <p className="mt-3 text-sm text-[var(--muted)]">Show at the door</p>
           )}
@@ -56,19 +54,7 @@ export function TicketClient({
         <button className="btn btn-primary flex-1" onClick={downloadPass}>
           Save pass image
         </button>
-        <a
-          className="btn btn-ghost flex-1 text-center"
-          href={`https://pay.google.com/gp/v/save/${encodeURIComponent(token.slice(0, 24))}`}
-          target="_blank"
-          rel="noreferrer"
-          title="Demo CTA — wire Google Wallet API for production passes"
-        >
-          Add to Google Wallet
-        </a>
       </div>
-      <p className="text-xs text-[var(--muted)]">
-        Google Wallet API is optional for the demo; the QR above is the real signed entrance token.
-      </p>
     </div>
   );
 }

@@ -42,6 +42,7 @@ export function AppNav() {
   }, []);
   if (
     pathname === "/" ||
+    pathname.startsWith("/auth/") ||
     pathname.startsWith("/speaker") ||
     pathname.startsWith("/organizer") ||
     pathname.startsWith("/staff")

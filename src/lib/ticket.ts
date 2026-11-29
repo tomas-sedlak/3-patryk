@@ -2,9 +2,9 @@ import { createHash } from "crypto";
 import { SignJWT, jwtVerify } from "jose";
 
 function secret() {
-  return new TextEncoder().encode(
-    process.env.TICKET_JWT_SECRET || "daypath-ticket-secret",
-  );
+  const value = process.env.TICKET_JWT_SECRET;
+  if (!value || value.length < 32) throw new Error("TICKET_JWT_SECRET must contain at least 32 characters.");
+  return new TextEncoder().encode(value);
 }
 
 export async function createTicketToken(ticketId: string) {

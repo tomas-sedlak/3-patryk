@@ -66,12 +66,12 @@ export function Scanner({ canEntrance }: { canEntrance: boolean }) {
       </div>
 
       <div className="panel space-y-3 p-4">
-        <p className="text-sm text-[var(--muted)]">Paste token (demo / fallback)</p>
+        <p className="text-sm text-[var(--muted)]">Enter QR token manually</p>
         <textarea
           className="input min-h-20 font-mono text-xs"
           value={manual}
           onChange={(e) => setManual(e.target.value)}
-          placeholder="eyJ..."
+          placeholder="QR token"
         />
         <button className="btn btn-primary w-full" onClick={() => handleToken(manual.trim())}>
           Validate
