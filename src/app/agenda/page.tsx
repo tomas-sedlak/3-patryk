@@ -3,6 +3,8 @@ import { getSessionUser } from "@/lib/auth";
 import { getEvent } from "@/lib/event";
 import { prisma } from "@/lib/db";
 import { AgendaClient } from "./AgendaClient";
+import { EventNoticeBanner } from "@/components/EventNoticeBanner";
+import { noticeFromConfig } from "@/lib/event-notice";
 
 export default async function AgendaPage() {
   const user = await getSessionUser();
@@ -20,6 +22,7 @@ export default async function AgendaPage() {
           Pick one breakout when sessions run in parallel. That choice drives Now/Next and pushes.
         </p>
       </header>
+      <EventNoticeBanner initialNotice={noticeFromConfig(event.config)} />
       <AgendaClient
         sessions={event.sessions.map((s) => ({
           id: s.id,

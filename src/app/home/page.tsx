@@ -2,6 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
 import { getNowNext, getEvent } from "@/lib/event";
+import { EventNoticeBanner } from "@/components/EventNoticeBanner";
+import { noticeFromConfig } from "@/lib/event-notice";
 import { InstallHint } from "@/components/InstallHint";
 import { PushOptIn } from "@/components/PushOptIn";
 import { HelpButton } from "@/components/HelpButton";
@@ -27,6 +29,8 @@ export default async function HomePage() {
           {user.isInternational ? " · International guest" : ""}
         </p>
       </header>
+
+      <EventNoticeBanner initialNotice={noticeFromConfig(event.config)} />
 
       <InstallHint />
 

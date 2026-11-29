@@ -3,12 +3,14 @@ import Link from "next/link";
 import { getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { getDemoTimeOfDay } from "@/lib/demo-clock";
+import { noticeFromConfig } from "@/lib/event-notice";
 import { OrganizerClient } from "./OrganizerClient";
 import { FeedbackReport } from "./FeedbackReport";
 import { OrganizerOperations } from "./OrganizerOperations";
 import { RoomManager } from "./RoomManager";
 import { TaskBoard } from "./TaskBoard";
 import { EventSettings } from "./EventSettings";
+import { EventNoticeEditor } from "./EventNoticeEditor";
 import type { OrganizerTask } from "@/lib/tasks";
 
 export default async function OrganizerPage() {
@@ -75,6 +77,8 @@ export default async function OrganizerPage() {
       </div>
 
       {event && <EventSettings initialEvent={{ name: event.name, date: event.date, timezone: event.timezone, mapImage: event.mapImage }} />}
+
+      {event && <EventNoticeEditor initialNotice={noticeFromConfig(event.config)} />}
 
       {event && <TaskBoard initialTasks={event.tasks.map((task) => ({
         id: task.id, title: task.title, owner: task.owner,
