@@ -6,6 +6,7 @@ import { getDemoTimeOfDay } from "@/lib/demo-clock";
 import { OrganizerClient } from "./OrganizerClient";
 import { FeedbackReport } from "./FeedbackReport";
 import { OrganizerOperations } from "./OrganizerOperations";
+import { RoomManager } from "./RoomManager";
 import { TaskBoard } from "./TaskBoard";
 import { EventSettings } from "./EventSettings";
 import type { OrganizerTask } from "@/lib/tasks";
@@ -82,6 +83,7 @@ export default async function OrganizerPage() {
         timeZone: event.timezone, year: "numeric", month: "2-digit", day: "2-digit",
       }).format(new Date())} />}
 
+      {event && <RoomManager venues={venues.map(v=>({id:v.id,name:v.name,mapX:v.mapX,mapY:v.mapY}))} mapImage={event.mapImage} />}
       <OrganizerOperations
         attendees={attendees.map((a) => ({
           id: a.id, name: a.name, email: a.email, role: a.role,
