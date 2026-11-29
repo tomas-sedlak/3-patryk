@@ -31,12 +31,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full antialiased">
         <ServiceWorkerRegister />
+        <div hidden><AppearanceSwitch /></div>
         <header className="app-topbar">
           <div className="app-topbar-inner">
             <Link href="/" className="app-wordmark">Daypath</Link>
             <div className="app-topbar-actions">
               <Link href="/profile" className="app-profile-link">Profile</Link>
-              <AppearanceSwitch />
+
             </div>
           </div>
         </header>

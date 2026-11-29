@@ -1,3 +1,4 @@
+import { AppearanceSwitch } from "@/components/AppearanceSwitch";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
 import { createHandshakeToken } from "@/lib/ticket";
@@ -34,6 +35,10 @@ export default async function ProfilePage() {
       </section>
 
       <PushOptIn />
+      <details className="panel p-4">
+        <summary className="text-sm font-medium">Display settings</summary>
+        <div className="mt-4"><AppearanceSwitch /></div>
+      </details>
       <ProfileClient />
     </main>
   );
