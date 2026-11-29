@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title description">
+  <title id="title">Make the next step obvious — TECH FORWARD sample presentation</title>
+  <desc id="description">Workflow: Plan, then Attend, then Connect, then Improve. Questions and discussion. Sample presentation.</desc>
+  <rect width="1600" height="900" fill="#ffffff"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="108" y="128" font-size="25" font-weight="700" letter-spacing="2" fill="#0071e3">TECH FORWARD</text>
+    <text x="104" y="258" font-size="64" font-weight="700" letter-spacing="-2" fill="#1d1d1f">Make the next step obvious</text>
+    <rect x="108" y="358" width="274" height="148" rx="24" fill="#e3efff"/>
+    <text x="245" y="447" text-anchor="middle" font-size="36" font-weight="700" fill="#0071e3">Plan</text>
+    <path d="M402 432H448M434 418L448 432L434 446" fill="none" stroke="#86868b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="478" y="358" width="274" height="148" rx="24" fill="#f5f5f7"/>
+    <text x="615" y="447" text-anchor="middle" font-size="36" font-weight="700" fill="#1d1d1f">Attend</text>
+    <path d="M772 432H818M804 418L818 432L804 446" fill="none" stroke="#86868b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="848" y="358" width="274" height="148" rx="24" fill="#f5f5f7"/>
+    <text x="985" y="447" text-anchor="middle" font-size="36" font-weight="700" fill="#1d1d1f">Connect</text>
+    <path d="M1142 432H1188M1174 418L1188 432L1174 446" fill="none" stroke="#86868b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="1218" y="358" width="274" height="148" rx="24" fill="#f5f5f7"/>
+    <text x="1355" y="447" text-anchor="middle" font-size="36" font-weight="700" fill="#1d1d1f">Improve</text>
+    <text x="800" y="652" text-anchor="middle" font-size="40" font-weight="700" fill="#1d1d1f">Questions &amp; discussion</text>
+    <path d="M108 780H1492" stroke="#e5e5ea" stroke-width="2"/>
+    <text x="108" y="826" font-size="19" fill="#6e6e73">Sample presentation</text>
+    <text x="1492" y="826" font-size="19" text-anchor="end" fill="#6e6e73">03 / 03</text>
+  </g>
+</svg>

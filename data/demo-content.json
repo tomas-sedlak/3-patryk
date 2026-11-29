@@ -1,0 +1,126 @@
+{
+  "metadata": {
+    "formatVersion": 1,
+    "purpose": "Fictional presentation content for the explicitly approved live-app walkthrough",
+    "fictional": true,
+    "disclaimer": "All people, organizations, attendance records and comments in this file are fictional. They do not imply endorsement or participation.",
+    "deploymentState": "Prepared for an explicitly approved additive import; applying the generated SQL is a separate action",
+    "identityPolicy": "All contact addresses use reserved example.com and cannot be used for real email sign-in. Presenters must use addresses they own for interactive role flows.",
+    "eventSlug": "tech-forward-2027"
+  },
+  "speakers": [
+    {
+      "id": "speaker-mira",
+      "name": "Emma Wilson",
+      "profession": "Product research lead",
+      "organization": "Asterfield Studio",
+      "sessionIds": ["main"]
+    },
+    {
+      "id": "speaker-jonas",
+      "name": "Jonas Arven",
+      "profession": "Applied AI engineer",
+      "organization": "Northquay Systems",
+      "sessionIds": ["b1"]
+    },
+    {
+      "id": "speaker-leona",
+      "name": "Leona Marik",
+      "profession": "Service design facilitator",
+      "organization": "Cedarline Works",
+      "sessionIds": ["b2"]
+    }
+  ],
+  "sessions": [
+    {
+      "id": "main",
+      "title": "From Ideas to Useful AI: What Teams Can Build Now",
+      "start": "09:00",
+      "end": "11:00",
+      "venueId": "bct1",
+      "track": null,
+      "parallelGroup": null,
+      "speakerIds": ["speaker-mira"]
+    },
+    {
+      "id": "b1",
+      "title": "Build a Practical AI Assistant",
+      "start": "11:00",
+      "end": "12:00",
+      "venueId": "congress",
+      "track": "breakout",
+      "parallelGroup": "am-breakout",
+      "speakerIds": ["speaker-jonas"]
+    },
+    {
+      "id": "b2",
+      "title": "Design Event Experiences People Actually Use",
+      "start": "11:00",
+      "end": "12:00",
+      "venueId": "g031",
+      "track": "breakout",
+      "parallelGroup": "am-breakout",
+      "speakerIds": ["speaker-leona"]
+    },
+    {
+      "id": "lunch",
+      "title": "Lunch and New Connections",
+      "start": "12:00",
+      "end": "13:00",
+      "venueId": "canteen",
+      "track": null,
+      "parallelGroup": null,
+      "speakerIds": []
+    }
+  ],
+  "attendees": [
+    { "id": "participant-01", "name": "Nina Koren", "email": "nina.koren@example.com", "organization": "Willowframe Lab", "role": "attendee", "isInternational": false, "interests": ["AI", "Product"], "arrivalStatus": "arrived", "checkedInAt": "2027-05-12T06:35:00.000Z", "agendaSessionIds": ["b1"] },
+    { "id": "participant-02", "name": "Mateo Ellan", "email": "mateo.ellan@example.com", "organization": "Brightfern Collective", "role": "guest", "isInternational": true, "interests": ["Design", "Startups"], "arrivalStatus": "arrived", "checkedInAt": "2027-05-12T06:42:00.000Z", "agendaSessionIds": ["b2"] },
+    { "id": "participant-03", "name": "Sofia Daren", "email": "sofia.daren@example.com", "organization": "Cinderbay Research", "role": "guest", "isInternational": true, "interests": ["AI", "Security"], "arrivalStatus": "arrived", "checkedInAt": "2027-05-12T06:47:00.000Z", "agendaSessionIds": ["b1"] },
+    { "id": "participant-04", "name": "Adam Neris", "email": "adam.neris@example.com", "organization": "Willowframe Lab", "role": "attendee", "isInternational": false, "interests": ["Product"], "arrivalStatus": "expected", "checkedInAt": null, "agendaSessionIds": ["b2"] },
+    { "id": "participant-05", "name": "Elena Vossel", "email": "elena.vossel@example.com", "organization": "Asterfield Studio", "role": "attendee", "isInternational": false, "interests": ["Climate", "AI"], "arrivalStatus": "arrived", "checkedInAt": "2027-05-12T06:51:00.000Z", "agendaSessionIds": ["b1"] },
+    { "id": "participant-06", "name": "Tomas Varen", "email": "tomas.varen@example.com", "organization": "Cedarline Works", "role": "attendee", "isInternational": false, "interests": ["Design"], "arrivalStatus": "expected", "checkedInAt": null, "agendaSessionIds": [] },
+    { "id": "participant-07", "name": "Iris Selen", "email": "iris.selen@example.com", "organization": "Brightfern Collective", "role": "guest", "isInternational": true, "interests": ["Startups", "Product"], "arrivalStatus": "arrived", "checkedInAt": "2027-05-12T06:56:00.000Z", "agendaSessionIds": ["b2"] },
+    { "id": "participant-08", "name": "Lukas Pern", "email": "lukas.pern@example.com", "organization": "Northquay Systems", "role": "attendee", "isInternational": false, "interests": ["Security", "AI"], "arrivalStatus": "expected", "checkedInAt": null, "agendaSessionIds": ["b1"] },
+    { "id": "participant-09", "name": "Maya Renik", "email": "maya.renik@example.com", "organization": "Cinderbay Research", "role": "attendee", "isInternational": false, "interests": ["Climate", "Design"], "arrivalStatus": "arrived", "checkedInAt": "2027-05-12T07:03:00.000Z", "agendaSessionIds": ["b2"] },
+    { "id": "participant-10", "name": "Felix Orven", "email": "felix.orven@example.com", "organization": "Asterfield Studio", "role": "guest", "isInternational": true, "interests": ["AI"], "arrivalStatus": "expected", "checkedInAt": null, "agendaSessionIds": [] },
+    { "id": "participant-11", "name": "Petra Liven", "email": "petra.liven@example.com", "organization": "Cedarline Works", "role": "attendee", "isInternational": false, "interests": ["Product", "Design"], "arrivalStatus": "arrived", "checkedInAt": "2027-05-12T07:08:00.000Z", "agendaSessionIds": ["b2"] },
+    { "id": "participant-12", "name": "Oliver Saren", "email": "oliver.saren@example.com", "organization": "Willowframe Lab", "role": "attendee", "isInternational": false, "interests": ["Startups", "AI"], "arrivalStatus": "expected", "checkedInAt": null, "agendaSessionIds": ["b1"] }
+  ],
+  "tasks": [
+    { "id": "task-01", "title": "Confirm room signage and accessible routes", "owner": "Venue team", "phase": "before", "status": "done", "dueDate": "2027-05-10" },
+    { "id": "task-02", "title": "Collect and review speaker presentations", "owner": "Programme team", "phase": "before", "status": "doing", "dueDate": "2027-05-11" },
+    { "id": "task-03", "title": "Send arrival information to international guests", "owner": "Guest services", "phase": "before", "status": "done", "dueDate": "2027-05-11" },
+    { "id": "task-04", "title": "Brief the entrance scanning team", "owner": "Front desk lead", "phase": "during", "status": "done", "dueDate": "2027-05-12" },
+    { "id": "task-05", "title": "Check projector and sound in both breakout rooms", "owner": "Technical team", "phase": "during", "status": "doing", "dueDate": "2027-05-12" },
+    { "id": "task-06", "title": "Confirm dietary labels before lunch service", "owner": "Catering liaison", "phase": "during", "status": "todo", "dueDate": "2027-05-12" },
+    { "id": "task-07", "title": "Review participant feedback and unresolved requests", "owner": "Event lead", "phase": "after", "status": "todo", "dueDate": "2027-05-13" },
+    { "id": "task-08", "title": "Send presentation links and thank-you messages", "owner": "Communications team", "phase": "after", "status": "todo", "dueDate": "2027-05-14" },
+    { "id": "task-09", "title": "Record lessons for the next event", "owner": "Event lead", "phase": "after", "status": "todo", "dueDate": "2027-05-17" }
+  ],
+  "feedback": [
+    { "id": "feedback-01", "attendeeId": "participant-01", "sessionId": "main", "rating": 3, "comment": "The practical examples made it clear where our team could start.", "createdAt": "2027-05-12T09:03:00.000Z" },
+    { "id": "feedback-02", "attendeeId": "participant-05", "sessionId": "b1", "rating": 2, "comment": "Useful workshop. A few extra minutes for the final exercise would help.", "createdAt": "2027-05-12T10:05:00.000Z" },
+    { "id": "feedback-03", "attendeeId": "participant-07", "sessionId": "b2", "rating": 3, "comment": "The small-group exercise gave us a concrete idea to take back to work.", "createdAt": "2027-05-12T10:08:00.000Z" },
+    { "id": "feedback-04", "attendeeId": "participant-02", "sessionId": "main", "rating": 3, "comment": "Clear explanations and a good balance of strategy and examples.", "createdAt": "2027-05-12T09:05:00.000Z" },
+    { "id": "feedback-05", "attendeeId": "participant-09", "sessionId": "b2", "rating": 2, "comment": "The exercise was useful; a printed summary would make follow-up easier.", "createdAt": "2027-05-12T10:10:00.000Z" },
+    { "id": "feedback-06", "attendeeId": "participant-11", "sessionId": "main", "rating": 1, "comment": "The back rows had trouble hearing the questions during discussion.", "createdAt": "2027-05-12T09:07:00.000Z" }
+  ],
+  "helpRequests": [
+    { "id": "help-01", "attendeeId": "participant-03", "message": "Could someone point me to the step-free route to Congress Hall? I am near the main lobby.", "resolved": false, "createdAt": "2027-05-12T08:42:00.000Z" },
+    { "id": "help-02", "attendeeId": "participant-02", "message": "I left a blue notebook in BCT1 Aurel. Has it been handed to the information desk?", "resolved": true, "createdAt": "2027-05-12T08:25:00.000Z" }
+  ],
+  "currentNotice": {
+    "title": "Breakout rooms open at 10:50",
+    "message": "Please check your selected session in Agenda. The AI assistant workshop is in Congress Hall; the experience design workshop is in G.0.31. Our team can help at the main lobby.",
+    "updatedAt": "2027-05-12T08:35:00.000Z"
+  },
+  "photos": [],
+  "decks": [
+    {
+      "sessionId": "main",
+      "title": "From Ideas to Useful AI",
+      "slides": ["/demo/slides/keynote-1.svg", "/demo/slides/keynote-2.svg", "/demo/slides/keynote-3.svg"]
+    }
+  ]
+}
