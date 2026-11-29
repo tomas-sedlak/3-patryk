@@ -1,4 +1,5 @@
 import type { OrganizerTask, TaskPhase, TaskStatus } from "./tasks";
+import type { FeedbackResponse, FeedbackSession } from "./feedback-report";
 
 export type OrganizerAttendee = {
   id: string;
@@ -143,6 +144,26 @@ export function planningCsv(tasks: OrganizerTask[], today: string) {
       t.dueDate ?? "",
       overdue,
     ];
+  })];
+  return "\ufeff" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
+}
+
+// Generate CSV for feedback responses
+export function feedbackCsv(responses: FeedbackResponse[], sessions: FeedbackSession[]) {
+  const header = ["Session", "Rating (out of 3)", "Sentiment", "Comment", "Submitted at (UTC)"];
+  const sessionMap = new Map<string, string>(sessions.map((s) => [s.id, s.title] as [string, string]));
+  const sentimentLabels: Record<number, string> = {
+    1: "Needs attention",
+    2: "Neutral",
+    3: "Positive",
+  };
+  const rows = [header, ...responses.map((r) => {
+    const sessionTitle = sessionMap.get(r.sessionId) ?? "Unknown session";
+    const rating = r.rating !== undefined && r.rating !== null ? String(r.rating) : "";
+    const sentiment = sentimentLabels[r.rating] ?? "";
+    const comment = r.comment ?? "";
+    const submitted = r.createdAt ?? "";
+    return [sessionTitle, rating, sentiment, comment, submitted];
   })];
   return "\ufeff" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
 }

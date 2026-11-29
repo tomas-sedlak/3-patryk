@@ -4,6 +4,7 @@ import { getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { getDemoTimeOfDay } from "@/lib/demo-clock";
 import { OrganizerClient } from "./OrganizerClient";
+import { FeedbackReport } from "./FeedbackReport";
 import { OrganizerOperations } from "./OrganizerOperations";
 import { TaskBoard } from "./TaskBoard";
 import { EventSettings } from "./EventSettings";
@@ -94,6 +95,11 @@ export default async function OrganizerPage() {
           picks: s._count.picks, checkIns: s._count.checkIns,
         }))}
         venues={venues.map((v) => ({ id: v.id, name: v.name }))}
+      />
+
+      <FeedbackReport
+        sessions={sessions.map((s) => ({ id: s.id, title: s.title }))}
+        responses={feedback.map((f) => ({ id: f.id, sessionId: f.sessionId, rating: f.rating, comment: f.comment, createdAt: f.createdAt.toISOString() }))}
       />
 
       <OrganizerClient
