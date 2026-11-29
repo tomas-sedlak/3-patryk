@@ -108,35 +108,35 @@ async function main() {
 
   const demos = [
     {
-      name: "Alex Attendee",
+      name: "Daniel Horváth",
       email: "attendee@daypath.dev",
       role: "attendee",
       isInternational: false,
       interests: ["AI", "Product"],
     },
     {
-      name: "Ines International",
+      name: "Sofia Rossi",
       email: "guest@daypath.dev",
       role: "guest",
       isInternational: true,
       interests: ["Climate", "Design"],
     },
     {
-      name: "Sam Staff",
+      name: "Martin Kováč",
       email: "staff@daypath.dev",
       role: "staff",
       isInternational: false,
       interests: [],
     },
     {
-      name: "Pat Speaker",
+      name: "Emma Wilson",
       email: "speaker@daypath.dev",
       role: "speaker",
       isInternational: false,
       interests: ["AI"],
     },
     {
-      name: "Olivia Organizer",
+      name: "Lucia Nováková",
       email: "organizer@daypath.dev",
       role: "organizer",
       isInternational: false,

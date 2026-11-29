@@ -42,7 +42,7 @@ function TaskFields({ value, onChange, includeStatus = false }: {
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block min-w-0 space-y-1 text-sm">
           <span>Owner (optional)</span>
-          <input className="input" value={value.owner} maxLength={80} placeholder="Team member or role"
+          <input className="input" value={value.owner} maxLength={80} placeholder="Martin Kováč"
             onChange={(event) => onChange({ ...value, owner: event.target.value })} />
         </label>
         <label className="block min-w-0 space-y-1 text-sm">

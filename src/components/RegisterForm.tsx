@@ -67,7 +67,7 @@ export function RegisterForm() {
             className="input"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Your name"
+            placeholder="Lucia Nováková"
             maxLength={120}
             disabled={loading}
             required
@@ -82,7 +82,7 @@ export function RegisterForm() {
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@company.com"
+            placeholder="lucia.novakova@example.com"
             required
             disabled={loading}
           />
