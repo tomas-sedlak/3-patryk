@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, type FormEvent } from "react";
+import { useRef, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { attendeeCsv, type OrganizerAttendee, type OrganizerSession } from "@/lib/organizer";
 
@@ -100,14 +100,28 @@ export function OrganizerOperations({ attendees, sessions, venues }: {
   const [internationalOnly, setInternationalOnly] = useState(false);
   const [savedSessions, setSavedSessions] = useState<Record<string, { sourceKey: string; session: OrganizerSession }>>({});
   const [notice, setNotice] = useState("");
+  // Track pending manual check-ins to guard against duplicate synchronous clicks
+  const pendingGuard = useRef(new Set<string>());
+  const [pendingIds, setPendingIds] = useState<Set<string>>(new Set());
+  // Store locally acknowledged check-in timestamps until server data refreshes
+  const [localCheckIns, setLocalCheckIns] = useState<Record<string, string>>({});
+  // Per-attendee error messages
+  const [rowErrors, setRowErrors] = useState<Record<string, string>>({});
+  // Success/again notice for manual check-ins
+  const [checkInNotice, setCheckInNotice] = useState("");
   const search = query.trim().toLocaleLowerCase();
-  const filtered = attendees.filter((attendee) => {
+  const mergedAttendees = attendees.map((a) => ({
+    ...a,
+    checkedInAt: a.checkedInAt ?? localCheckIns[a.id] ?? null,
+  }));
+  const filtered = mergedAttendees.filter((attendee) => {
     const matchesSearch = `${attendee.name} ${attendee.email}`.toLocaleLowerCase().includes(search);
-    const matchesArrival = arrival === "all" || (arrival === "arrived" ?
-      Boolean(attendee.checkedInAt) : !attendee.checkedInAt);
+    const isArrived = Boolean(attendee.checkedInAt);
+    const matchesArrival = arrival === "all" || (arrival === "arrived"
+      ? isArrived : !isArrived);
     return matchesSearch && matchesArrival && (!internationalOnly || attendee.isInternational);
   });
-  const arrived = attendees.filter((attendee) => attendee.checkedInAt).length;
+  const arrived = mergedAttendees.filter((attendee) => attendee.checkedInAt).length;
 
   function refresh() {
     startRefresh(() => router.refresh());
@@ -130,6 +144,49 @@ export function OrganizerOperations({ attendees, sessions, venues }: {
     link.click();
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function handleCheckIn(attendee: OrganizerAttendee) {
+    const { id, name } = attendee;
+    // Guard duplicate synchronous clicks before awaiting the server
+    if (pendingGuard.current.has(id)) return;
+    pendingGuard.current.add(id);
+    setPendingIds(prev => new Set(prev).add(id));
+    setRowErrors(prev => ({ ...prev, [id]: "" }));
+    setCheckInNotice("");
+    try {
+      const response = await fetch("/api/organizer/check-in", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: id }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || "Check-in failed. Please try again.");
+      }
+      if (!data.attendee || data.attendee.id !== attendee.id) {
+        throw new Error("The server did not confirm this attendee's check-in. Please refresh and try again.");
+      }
+      const checkedInAt = data.attendee.checkedInAt;
+      if (typeof checkedInAt !== "string" || !Number.isFinite(Date.parse(checkedInAt))) {
+        throw new Error("The server returned an invalid check-in time. Please refresh and try again.");
+      }
+      setLocalCheckIns(prev => ({ ...prev, [id]: checkedInAt }));
+      setCheckInNotice(Boolean(data.already)
+        ? `${name} was already checked in.`
+        : `${name} checked in successfully.`);
+      refresh();
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : "Connection lost. Please try again.";
+      setRowErrors(prev => ({ ...prev, [id]: message }));
+    } finally {
+      pendingGuard.current.delete(id);
+      setPendingIds(prev => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
+    }
   }
 
   return (
@@ -161,12 +218,16 @@ export function OrganizerOperations({ attendees, sessions, venues }: {
             <p className="mt-1 text-sm text-[var(--muted)]">
               {arrived} arrived · {attendees.length - arrived} expected · {attendees.length} registered
             </p>
+            <p className="mt-1 text-sm text-[var(--muted)]">
+              Check attendees in here when their QR code is unavailable.
+            </p>
           </div>
           <button type="button" onClick={refresh} disabled={refreshing}
             className="btn btn-ghost text-sm disabled:opacity-50">
             {refreshing ? "Refreshing…" : "Refresh arrivals"}
           </button>
         </div>
+        {checkInNotice && <p role="status" className="text-sm text-[var(--accent-2)]">{checkInNotice}</p>}
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block space-y-1 text-sm">
             <span>Find attendee</span>
@@ -208,10 +269,26 @@ export function OrganizerOperations({ attendees, sessions, venues }: {
                   <h3 className="break-words font-semibold">{attendee.name}</h3>
                   <p className="break-all text-[var(--muted)]">{attendee.email}</p>
                 </div>
-                <span className={`chip ${attendee.checkedInAt ? "active" : ""}`}>
-                  {attendee.checkedInAt ? "Arrived" : "Expected"}
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className={`chip ${attendee.checkedInAt ? "active" : ""}`}>
+                    {attendee.checkedInAt ? "Arrived" : "Expected"}
+                  </span>
+                  {!attendee.checkedInAt && (
+                    <button type="button" onClick={() => handleCheckIn(attendee)}
+                      disabled={pendingIds.has(attendee.id)}
+                      aria-label={`Check in ${attendee.name}`}
+                      className="btn btn-teal text-sm disabled:cursor-not-allowed disabled:opacity-50">
+                      {pendingIds.has(attendee.id) ? "Checking in…" : "Check in"}
+                    </button>
+                  )}
+                </div>
               </div>
+              {rowErrors[attendee.id] && (
+                <p role="alert" aria-label={`Check-in error for ${attendee.name}`}
+                  className="text-sm text-[var(--danger)]">
+                  {rowErrors[attendee.id]}
+                </p>
+              )}
               <p className="text-[var(--muted)]">
                 {attendee.role}{attendee.isInternational ? " · International guest" : ""}
               </p>
